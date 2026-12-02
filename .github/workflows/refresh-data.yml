@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       # Every tool version lives in this checkout's tools/toolchain.json, which the action reads and verifies, and its
       # python output pins setup-python.
-      - uses: cjber/forever-core/.github/actions/toolchain@f7f559a49c4fb7b0062e73cbbcb04a2ab7daca54 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@1f0f17b55ae7fb82377632f412e884cb61a3de74 # main
         id: toolchain
         with:
           tools: lua
