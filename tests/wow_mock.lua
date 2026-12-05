@@ -7,6 +7,7 @@ local Mock = {}
 
 Mock.zone = "The Barrens"
 Mock.clock = 1000
+Mock.frameTime = 0
 Mock.frames = {}
 Mock.eventFrames = {}
 Mock.named = {}
@@ -123,6 +124,7 @@ function Mock.Reset()
 	Mock.refusedMapOpeners = nil
 	Mock.zone = "The Barrens"
 	Mock.clock = 1000
+	Mock.frameTime = 0
 	Mock.frames = {}
 	Mock.eventFrames = {}
 	Mock.named = {}
@@ -868,11 +870,21 @@ function Mock.Fire(event, ...)
 	end
 end
 
+-- One rendered frame: GetTime moves on (the client caches it per frame), due timers run, then every shown frame's
+-- OnUpdate runs once, as ForeverCore's API hub waits for the frame after a burst.
 function Mock.RunTimers()
+	Mock.frameTime = Mock.frameTime + 0.001
 	local due = Mock.timers
 	Mock.timers = {}
 	for _, fn in ipairs(due) do
 		fn()
+	end
+	local frames = { unpack(Mock.frames) }
+	for _, frame in ipairs(frames) do
+		local update = frame._scripts.OnUpdate
+		if frame._shown and update then
+			update(frame, 0.001)
+		end
 	end
 end
 
@@ -919,7 +931,7 @@ function Mock.Harness(opts)
 		end,
 		date = os.date,
 		GetTime = function()
-			return Mock.clock
+			return Mock.clock + Mock.frameTime
 		end,
 		GetServerTime = function()
 			return Mock.clock
