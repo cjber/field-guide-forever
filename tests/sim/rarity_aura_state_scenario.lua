@@ -226,4 +226,8 @@ scenario("rarity nameplate state stays addon-owned across aura visibility and re
 		end
 	end
 	sim:expectNoErrors(ADDON)
+	-- The journal also hooks its addon-owned detail table, which has no widget provenance.
+	for _, hook in ipairs(sim:objectHooks(ADDON)) do
+		assert(hook.status ~= "violation", "Field Guide hooked a Blizzard widget method: " .. hook.method)
+	end
 end)
