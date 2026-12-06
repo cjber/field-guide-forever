@@ -1100,4 +1100,39 @@ for _, tier in ipairs({ "silver", "gold", "shiny" }) do
 	assert(not Marker(freshPlate):IsShown(), label .. ": no plate mark")
 end
 
+-- The first discovery timer may fire after the plate starts a new creature's flash.
+do
+	local reusedPlate = NewStockPlate(false, false, 0).plate
+	local first, second = { id = 2991, name = "First discovery" }, { id = 2992, name = "Second discovery" }
+	byName[first.name], byName[second.name] = first, second
+	local current = first
+	harness.env.C_NamePlate = {
+		GetNamePlateForUnit = function()
+			return reusedPlate
+		end,
+	}
+	harness.env.UnitName = function()
+		return current.name
+	end
+
+	local state = ns.GetCharacterState(true)
+	ns.Model.RecordSighting(state, first.id, Mock.clock, "Fixture Zone")
+	Mock.guids.nameplate21 = GuidFor("shiny", "flash-first")
+	Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate21")
+	local mark = Marker(reusedPlate)
+	assert(mark:GetAlpha() == 1, "first discovery starts bright")
+	local finishFirst = table.remove(Mock.timers)
+
+	Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate21")
+	current = second
+	ns.Model.RecordSighting(state, second.id, Mock.clock, "Fixture Zone")
+	Mock.guids.nameplate21 = GuidFor("shiny", "flash-second")
+	Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate21")
+	assert(Marker(reusedPlate) == mark and mark:GetAlpha() == 1, "second discovery starts bright on the reused marker")
+	finishFirst()
+	assert(mark:GetAlpha() == 1, "the old timer leaves the second discovery bright")
+	harness:RunTimers()
+	assert(mark:GetAlpha() == 0.72, "the second discovery dims after its own timer")
+end
+
 print("rarity: ok")

@@ -72,6 +72,8 @@ local platesByUnit = {}
 -- every plate and its regions, so a dropped frame leaves no state behind.
 ---@type table<table, Texture>
 local plateMarkers = setmetatable({}, { __mode = "kv" })
+---@type table<Texture, table>
+local pendingFlashes = setmetatable({}, { __mode = "k" })
 ---@type table<table, table>
 local visibilityOwners = setmetatable({}, { __mode = "kv" })
 -- The AurasFrame and BuffListFrame already carrying our visibility hooks. HookScript is the client's supported way
@@ -484,14 +486,19 @@ local function UpdateAccent(owner, frame, healthBar, tier, discovery)
 	if marker then
 		AnchorPlateMarker(marker, frame, healthBar)
 		WatchPlate(owner, frame)
+		pendingFlashes[marker] = nil
 		if color and mark then
 			Art.PaintTierIcon(marker, tier, 17)
 			marker:SetVertexColor(1, 1, 1, 1)
 			marker:Show()
 			marker:SetAlpha(discovery and 1 or PLATE_ACCENT_ALPHA)
 			if discovery and C_Timer and C_Timer.After then
+				local flash = {}
+				pendingFlashes[marker] = flash
 				C_Timer.After(0.7, function()
-					if marker then
+					-- The plate may have shown another creature since this flash began.
+					if pendingFlashes[marker] == flash then
+						pendingFlashes[marker] = nil
 						marker:SetAlpha(PLATE_ACCENT_ALPHA)
 					end
 				end)
