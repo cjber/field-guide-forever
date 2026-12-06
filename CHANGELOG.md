@@ -3,6 +3,12 @@
 All notable changes to Field Guide Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [0.8.37] - 2026-12-06
+
+### Fixed
+
+- Keep the full discovery flash when a nameplate is reused for another newly discovered creature. (#576)
+
 ## [0.8.36] - 2026-12-05
 
 <!-- forever-core-sync -->
