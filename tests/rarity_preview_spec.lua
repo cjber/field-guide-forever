@@ -2,6 +2,15 @@ local Mock = dofile("tests/wow_mock.lua")
 local harness = Mock.Harness()
 local ns = harness.ns
 
+local function Marker(plate)
+	for _, region in ipairs({ plate:GetRegions() }) do
+		if rawget(region, "fgfAnchor") ~= nil then
+			return region
+		end
+	end
+	error("the nameplate has a marker")
+end
+
 local function GuidFor(tier, salt)
 	for index = 1, 1000000 do
 		local guid = "Creature-0-1-0-1-1001-" .. salt .. string.format("%010X", index)
@@ -223,8 +232,8 @@ Mock.units.nameplate1 = "Bronze Test Creature"
 Mock.guids.nameplate1 = GuidFor("bronze", "plate")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
 AssertPlateColoursUntouched("a previewed nameplate")
-assert(plate.FGFRarityMarker:IsShown(), "a nameplate shows the preview tier mark")
-local markPoint, markRelative, markRelativePoint, markX = Mock.Point(plate.FGFRarityMarker)
+assert(Marker(plate):IsShown(), "a nameplate shows the preview tier mark")
+local markPoint, markRelative, markRelativePoint, markX = Mock.Point(Marker(plate))
 assert(
 	markPoint == "RIGHT"
 		and markRelative == unitFrame.AurasFrame.BuffListFrame
@@ -236,14 +245,14 @@ assert(
 plateAttached = false
 Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
 AssertPlateColoursUntouched("a removed preview nameplate")
-assert(not plate.FGFRarityMarker:IsShown(), "removing a nameplate clears its preview mark")
+assert(not Marker(plate):IsShown(), "removing a nameplate clears its preview mark")
 
 plateAttached = true
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
 slash("preview")
 assert(not ns.RarityPreviewActive(), "preview turns off again")
 AssertPlateColoursUntouched("a bronze nameplate once preview is off")
-assert(not plate.FGFRarityMarker:IsShown(), "a bronze nameplate keeps no mark once preview is off")
+assert(not Marker(plate):IsShown(), "a bronze nameplate keeps no mark once preview is off")
 
 -- A friendly NPC has no spawn tier, so preview skips it and does not spend one of the three rotation tiers on it.
 local friendlyUnits = { target = true, nameplate3 = true }
@@ -273,7 +282,7 @@ harness.env.UnitName = function(unit)
 end
 Mock.guids.nameplate3 = GuidFor("gold", "friendly-preview-plate")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
-assert(not plate.FGFRarityMarker:IsShown(), "a friendly preview nameplate shows no tier mark")
+assert(not Marker(plate):IsShown(), "a friendly preview nameplate shows no tier mark")
 
 friendlyUnits.nameplate3 = false
 harness.env.UnitName = function(unit)
@@ -281,10 +290,7 @@ harness.env.UnitName = function(unit)
 end
 Mock.guids.nameplate4 = GuidFor("bronze", "preview-after-friendly-plate")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate4")
-assert(plate.FGFRarityMarker:IsShown(), "an attackable preview plate shows its tier mark")
-assert(
-	plate.FGFRarityMarker:GetAtlas() == ns.Art.TIER_ICONS.gold,
-	"a friendly nameplate does not consume a preview tier"
-)
+assert(Marker(plate):IsShown(), "an attackable preview plate shows its tier mark")
+assert(Marker(plate):GetAtlas() == ns.Art.TIER_ICONS.gold, "a friendly nameplate does not consume a preview tier")
 
 print("rarity preview: ok")

@@ -379,12 +379,23 @@ function methods:UnregisterEvent(event)
 	-- The unit set stays for a later RegisterUnitEvent to refill; delivery checks _events.
 end
 
+-- The client's frame owns its regions; keep them reachable so a spec can find the addon's own textures.
+local function OwnRegion(parent, region)
+	local regions = rawget(parent, "_regions")
+	if not regions then
+		regions = {}
+		rawset(parent, "_regions", regions)
+	end
+	regions[#regions + 1] = region
+	return region
+end
+
 function methods:CreateFontString(name, _layer, font)
-	return NewRegion("FontString", name, self, font)
+	return OwnRegion(self, NewRegion("FontString", name, self, font))
 end
 
 function methods:CreateTexture(name, layer)
-	return NewRegion("Texture", name, self, layer)
+	return OwnRegion(self, NewRegion("Texture", name, self, layer))
 end
 
 function methods:SetNormalAtlas(atlas)
@@ -406,7 +417,7 @@ end
 function methods.Layout() end
 
 function methods:CreateMaskTexture()
-	return NewRegion("MaskTexture", nil, self)
+	return OwnRegion(self, NewRegion("MaskTexture", nil, self))
 end
 
 function methods:AddMaskTexture(mask)
@@ -439,16 +450,25 @@ function methods:IsVisible()
 	return self._shown and (not self._parent or self._parent:IsVisible())
 end
 
+-- The client fires OnShow and OnHide when a region's own shown state changes, including through SetShown.
 function methods:Show()
-	self._shown = true
+	self:SetShown(true)
 end
 
 function methods:Hide()
-	self._shown = false
+	self:SetShown(false)
 end
 
 function methods:SetShown(shown)
-	self._shown = shown and true or false
+	shown = shown and true or false
+	if self._shown == shown then
+		return
+	end
+	self._shown = shown
+	local script = self._scripts[shown and "OnShow" or "OnHide"]
+	if script then
+		script(self)
+	end
 end
 
 function methods:SetText(text)
@@ -766,8 +786,8 @@ function methods.SetNormalTexture() end
 
 function methods.SetPushedTexture() end
 
-function methods.GetRegions()
-	return {}
+function methods.GetRegions(self)
+	return unpack(rawget(self, "_regions") or {})
 end
 
 function methods.GetChildren()

@@ -171,7 +171,14 @@ for _, companion in ipairs({ "stock", "Plater-like", "Threat-Plates-like" }) do
 		active = "nameplate1"
 		sim.world.units[active] = rare
 		fire("NAME_PLATE_UNIT_ADDED", active)
-		local marker = assert(plate.FGFRarityMarker, "missing marker")
+		local function markerFor(owner)
+			for _, region in ipairs({ owner:GetRegions() }) do
+				if region.fgfAnchor ~= nil then
+					return region
+				end
+			end
+		end
+		local marker = assert(markerFor(plate), "missing marker")
 		assert(marker:IsShown() and marker:GetParent() == plate, "rare marker must belong to the plate")
 		assert(ns.FindSpecies(rare.name, ns.CurrentZone()) == species, "unit must resolve in the catalogue")
 		if companion ~= "stock" then
@@ -241,7 +248,7 @@ for _, companion in ipairs({ "stock", "Plater-like", "Threat-Plates-like" }) do
 		active = "nameplate2"
 		sim.world.units[active] = common
 		fire("NAME_PLATE_UNIT_ADDED", active)
-		assert(plate.FGFRarityMarker == marker and not marker:IsShown(), "reused common plate kept a rare marker")
+		assert(markerFor(plate) == marker and not marker:IsShown(), "reused common plate kept a rare marker")
 		retained(target)
 		colour(container.FrameTexture.GetVertexColor, container.FrameTexture, 0.65, 0.43, 0.21)
 		retained(visible)
