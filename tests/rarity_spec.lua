@@ -2,6 +2,16 @@ local Mock = dofile("tests/wow_mock.lua")
 local harness = Mock.Harness()
 local ns = harness.ns
 
+-- The marker is the addon's own texture under the plate, found without reading any field the addon wrote on the plate.
+local function Marker(plate)
+	for _, region in ipairs({ plate:GetRegions() }) do
+		if rawget(region, "fgfAnchor") ~= nil then
+			return region
+		end
+	end
+	error("the nameplate has a marker")
+end
+
 ---@param tier string
 ---@param salt string
 ---@return string
@@ -105,35 +115,95 @@ local function AssertNoTint(piece, label)
 	assert(r == 1 and g == 1 and b == 1, label .. ": the art is never tinted")
 end
 
-local function FrameShown()
-	for _, piece in ipairs(target.FGFRarityFrame) do
-		if piece:IsShown() then
-			return true
+local SHEEN_ATLAS = "loottoast-sheen"
+local CIRCLE_MASK = "Interface\\Masks\\CircleMask"
+
+-- The addon's target art lives on the client's container; find each piece through the client's own region and
+-- animation lists, never through a field written on TargetFrame.
+local function ContainerRegions()
+	return { container:GetRegions() }
+end
+
+local function TargetTexture(atlasOrTexture)
+	for _, region in ipairs(ContainerRegions()) do
+		if
+			region._type == "Texture"
+			and (region:GetAtlas() == atlasOrTexture or rawget(region, "_texture") == atlasOrTexture)
+		then
+			return region
 		end
 	end
-	return false
+	error("no target texture for " .. atlasOrTexture)
+end
+
+local function TargetOrnament()
+	for _, region in ipairs(ContainerRegions()) do
+		if region._type == "Texture" and rawget(region, "_texture") ~= nil then
+			return region
+		end
+	end
+	error("no target ornament")
+end
+
+local function TargetMask(texture)
+	for _, region in ipairs(ContainerRegions()) do
+		if region._type == "MaskTexture" and region._texture == texture then
+			return region
+		end
+	end
+	error("no target mask for " .. texture)
+end
+
+local function TargetSheenAnimation()
+	local groups = { container:GetAnimationGroups() }
+	assert(#groups == 1, "the target container carries one sheen animation group")
+	return groups[1]
+end
+
+local function AssertNoTargetFields(label)
+	for key in pairs(target) do
+		assert(
+			not tostring(key):find("^FGFRarity"),
+			label .. ": the addon writes no field on TargetFrame (found " .. tostring(key) .. ")"
+		)
+	end
+end
+
+local function FrameShown()
+	return TargetTexture(RARE_FRAME):IsShown()
 end
 
 ---@param tier string
 ---@param label string
 local function AssertTargetFrame(tier, label)
-	local art = target.FGFRarityArt
-	assert(type(art) == "table", label .. ": the target frame gets the rarity art")
+	AssertNoTargetFields(label)
+	-- The addon draws only on the client's container: one ring, its mask, the ornament, its sheen and that sheen's
+	-- mask. No bar piece and no second sheen ever joins them.
+	assert(#ContainerRegions() == 6, label .. ": the rare frame's bar piece is never drawn")
+	local anim = TargetSheenAnimation()
+	assert(#anim.animations == 3, label .. ": the sheen registers fade-in, fade-out and travel")
+	assert(anim.looping == "REPEAT", label .. ": the sheen repeats")
+	local ring = TargetTexture(RARE_FRAME)
+	local ringMask = TargetMask(CIRCLE_MASK)
+	local ornament = TargetTexture(ORNAMENTS[tier])
+	local ornamentSheen = TargetTexture(SHEEN_ATLAS)
+	local ornamentMask = TargetMask(ORNAMENTS.shiny)
+	for _, animation in ipairs(anim.animations) do
+		assert(animation.target == ornamentSheen, label .. ": the sheen animates the ornament sheen")
+	end
 	local hasSilver = tier == "silver" or tier == "shiny"
-	assert(art.bar == nil and art.barMask == nil, label .. ": the rare frame's bar piece is never drawn")
-	assert(art.sheen == nil and art.sheenMask == nil, label .. ": no frame sheen is created")
 	if hasSilver then
-		assert(art.ring:IsShown(), label .. ": the silver rare-frame ring is shown")
-		assert(art.ring:GetAtlas() == RARE_FRAME, label .. ": it is the game's rare frame atlas")
-		assert(art.ring.atlasUseSize, label .. ": the rare frame keeps the atlas's own size")
-		AssertNoTint(art.ring, label)
-		local point, relativeTo, relativePoint, x, y = art.ring:GetPoint(1)
+		assert(ring:IsShown(), label .. ": the silver rare-frame ring is shown")
+		assert(ring:GetAtlas() == RARE_FRAME, label .. ": it is the game's rare frame atlas")
+		assert(ring.atlasUseSize, label .. ": the rare frame keeps the atlas's own size")
+		AssertNoTint(ring, label)
+		local point, relativeTo, relativePoint, x, y = ring:GetPoint(1)
 		assert(
 			point == "CENTER" and relativeTo == container and relativePoint == "CENTER" and x == 0 and y == 0,
 			label .. ": the ring piece keeps FrameTexture's own anchors"
 		)
-		assert(art.ring.mask == art.ringMask, label .. ": the ring piece is cut to the portrait circle")
-		local maskPoint, maskRelativeTo, maskRelativePoint, maskX, maskY = art.ringMask:GetPoint(1)
+		assert(ring.mask == ringMask, label .. ": the ring piece is cut to the portrait circle")
+		local maskPoint, maskRelativeTo, maskRelativePoint, maskX, maskY = ringMask:GetPoint(1)
 		assert(
 			maskPoint == "CENTER"
 				and maskRelativeTo == container.Portrait
@@ -142,31 +212,31 @@ local function AssertTargetFrame(tier, label)
 				and maskY == 0,
 			label .. ": the circle mask is centred on the portrait"
 		)
-		local maskWidth, maskHeight = art.ringMask:GetSize()
+		local maskWidth, maskHeight = ringMask:GetSize()
 		assert(maskWidth == 64 and maskHeight == 64, label .. ": the circle mask is the ring's outer diameter")
-		assert(art.ringMask._texture == "Interface\\Masks\\CircleMask", label .. ": the mask is the client's circle")
+		assert(ringMask._texture == CIRCLE_MASK, label .. ": the mask is the client's circle")
 	else
-		assert(not art.ring:IsShown(), label .. ": no silver ring on this tier")
+		assert(not ring:IsShown(), label .. ": no silver ring on this tier")
 	end
-	assert(art.ornament:IsShown(), label .. ": the " .. tier .. " ornament is shown")
-	assert(art.ornament._texture == ORNAMENTS[tier], label .. ": it is the " .. tier .. " laurel ornament file")
-	local width, height = art.ornament:GetSize()
+	assert(ornament:IsShown(), label .. ": the " .. tier .. " ornament is shown")
+	assert(ornament._texture == ORNAMENTS[tier], label .. ": it is the " .. tier .. " laurel ornament file")
+	local width, height = ornament:GetSize()
 	assert(width == 128 and height == 128, label .. ": the ornament keeps its square 128-unit size")
-	local point, relativeTo, relativePoint, x, y = art.ornament:GetPoint(1)
+	local point, relativeTo, relativePoint, x, y = ornament:GetPoint(1)
 	assert(
 		point == "CENTER" and relativeTo == container.Portrait and relativePoint == "CENTER" and x == 16 and y == 16,
 		label .. ": the ornament anchors its round hole over the portrait"
 	)
-	AssertNoTint(art.ornament, label)
+	AssertNoTint(ornament, label)
 	if tier == "shiny" then
-		assert(art.anim:IsPlaying(), label .. ": the shiny sheen animates")
-		assert(art.ornamentSheen:IsShown(), label .. ": the ornament sheen is shown")
-		assert(art.ornamentMask:IsShown(), label .. ": the ornament sheen mask is shown")
-		assert(art.ornamentSheen.mask == art.ornamentMask, label .. ": the ornament sheen is masked")
-		assert(art.ornamentMask._texture == ORNAMENTS.shiny, label .. ": the ornament mask is the shiny ornament file")
+		assert(anim:IsPlaying(), label .. ": the shiny sheen animates")
+		assert(ornamentSheen:IsShown(), label .. ": the ornament sheen is shown")
+		assert(ornamentMask:IsShown(), label .. ": the ornament sheen mask is shown")
+		assert(ornamentSheen.mask == ornamentMask, label .. ": the ornament sheen is masked")
+		assert(ornamentMask._texture == ORNAMENTS.shiny, label .. ": the ornament mask is the shiny ornament file")
 	else
-		assert(not art.anim:IsPlaying(), label .. ": only shiny animates")
-		assert(not art.ornamentSheen:IsShown(), label .. ": the sheen hides with the art")
+		assert(not anim:IsPlaying(), label .. ": only shiny animates")
+		assert(not ornamentSheen:IsShown(), label .. ": the sheen hides with the art")
 	end
 end
 
@@ -198,7 +268,8 @@ Mock.guids.target = GuidFor("bronze", "t")
 Mock.Fire("PLAYER_TARGET_CHANGED")
 AssertTargetColoursUntouched("a bronze target")
 assert(not FrameShown(), "an uncatalogued target hides the frame recolour")
-assert(not target.FGFRarityArt.ornament:IsShown(), "an uncatalogued target hides the ornament")
+AssertNoTargetFields("an uncatalogued target")
+assert(not TargetOrnament():IsShown(), "an uncatalogued target hides the ornament")
 chromeR, chromeG, chromeB, chromeA = chrome:GetVertexColor()
 assert(not chrome:IsDesaturated(), "the chrome stays untouched after cleanup")
 assert(
@@ -219,14 +290,14 @@ for _, classification in ipairs({ "rare", "rareelite", "elite", "minus" }) do
 	Mock.classification.target = classification
 	Mock.Fire("PLAYER_TARGET_CHANGED")
 	assert(not FrameShown(), "a " .. classification .. " target keeps the client's own frame without our art")
-	assert(not target.FGFRarityArt.ornament:IsShown(), "a " .. classification .. " target adds no ornament")
-	assert(not target.FGFRarityArt.anim:IsPlaying(), "a " .. classification .. " target starts no sheen")
+	assert(not TargetOrnament():IsShown(), "a " .. classification .. " target adds no ornament")
+	assert(not TargetSheenAnimation():IsPlaying(), "a " .. classification .. " target starts no sheen")
 end
 Mock.classification.target = "normal"
 Mock.boss.target = true
 Mock.Fire("PLAYER_TARGET_CHANGED")
 assert(not FrameShown(), "a boss target keeps the client's own frame without our art")
-assert(not target.FGFRarityArt.anim:IsPlaying(), "a boss target starts no sheen")
+assert(not TargetSheenAnimation():IsPlaying(), "a boss target starts no sheen")
 Mock.boss.target = false
 
 -- A dead target keeps the recolour: the frame should still read as its tier, just as the client's own frame does.
@@ -254,24 +325,25 @@ AssertTargetColoursUntouched("a target change after combat")
 AssertTargetFrame("shiny", "a shiny target after combat")
 
 -- The sheen is cosmetic and animates nothing protected, so a fight does not stop it; hiding the art does.
-local shinyArt = target.FGFRarityArt
+local shinyAnim = TargetSheenAnimation()
+local shinySheen = TargetTexture(SHEEN_ATLAS)
 harness.env.InCombatLockdown = function()
 	return true
 end
 Mock.Fire("PLAYER_TARGET_CHANGED")
-assert(shinyArt.anim:IsPlaying(), "the shiny sheen keeps playing in combat")
+assert(shinyAnim:IsPlaying(), "the shiny sheen keeps playing in combat")
 harness.env.InCombatLockdown = function()
 	return false
 end
 Mock.Fire("PLAYER_REGEN_ENABLED")
-assert(shinyArt.anim:IsPlaying(), "a combat-end relayout leaves the sheen playing")
+assert(shinyAnim:IsPlaying(), "a combat-end relayout leaves the sheen playing")
 harness.env.UnitName = function()
 	return "Uncatalogued"
 end
 Mock.guids.target = GuidFor("bronze", "t")
 Mock.Fire("PLAYER_TARGET_CHANGED")
-assert(not shinyArt.anim:IsPlaying(), "the sheen stops when the target art hides")
-assert(not shinyArt.ornamentSheen:IsShown(), "hiding the art hides the ornament sheen")
+assert(not shinyAnim:IsPlaying(), "the sheen stops when the target art hides")
+assert(not shinySheen:IsShown(), "hiding the art hides the ornament sheen")
 
 -- A nameplate is recycled between units, so a tier is marked by its quality icon only and never by the plate's own
 -- health colour or name. The fixture is a stock plate: the client anchors a 22 by 22 RaidTargetFrame's right edge on
@@ -412,20 +484,20 @@ end
 Mock.guids.nameplate1 = GuidFor("silver", "p")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
 AssertPlateColoursUntouched("a tiered nameplate")
-assert(plate.FGFRarityMarker:GetAtlas() == "Professions-Icon-Quality-Tier2", "the nameplate carries the silver mark")
-assert(plate.FGFRarityMarker:IsShown(), "a tiered nameplate shows its tag")
+assert(Marker(plate):GetAtlas() == "Professions-Icon-Quality-Tier2", "the nameplate carries the silver mark")
+assert(Marker(plate):IsShown(), "a tiered nameplate shows its tag")
 unitFrame:Hide()
-assert(plate.FGFRarityMarker:IsVisible(), "the mark stays visible when a skin hides Blizzard's UnitFrame")
+assert(Marker(plate):IsVisible(), "the mark stays visible when a skin hides Blizzard's UnitFrame")
 unitFrame:Show()
-local markerPoint, markerRelative, markerRelativePoint, markerX, markerY = Mock.Point(plate.FGFRarityMarker)
+local markerPoint, markerRelative, markerRelativePoint, markerX, markerY = Mock.Point(Marker(plate))
 AssertClears(
-	plate.FGFRarityMarker,
+	Marker(plate),
 	modern.buffs,
 	modern.container,
 	"the nameplate mark clears both of the buff row's 25-unit icons"
 )
 AssertClears(
-	plate.FGFRarityMarker,
+	Marker(plate),
 	modern.classification,
 	modern.container,
 	"the nameplate mark clears the classification frame's 20-unit slot"
@@ -450,12 +522,12 @@ end
 Mock.guids.nameplate1 = GuidFor("gold", "p")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
 AssertPlateColoursUntouched("a nameplate after a tier change")
-assert(plate.FGFRarityMarker:GetAtlas() == "Professions-Icon-Quality-Tier3", "the nameplate mark follows a tier change")
+assert(Marker(plate):GetAtlas() == "Professions-Icon-Quality-Tier3", "the nameplate mark follows a tier change")
 
 plateAttached = false
 Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
 AssertPlateColoursUntouched("a removed nameplate")
-assert(not plate.FGFRarityMarker:IsShown(), "removing a nameplate clears its tag")
+assert(not Marker(plate):IsShown(), "removing a nameplate clears its tag")
 
 -- The reported bug: a plate first used by a hostile unit, removed, then reused for a friendly untiered unit. It must
 -- still show no tier and Field Guide must leave the new unit's reaction colour alone.
@@ -468,7 +540,7 @@ end
 Mock.guids.nameplate1 = GuidFor("bronze", "p")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
 AssertPlateColoursUntouched("a recycled untiered nameplate")
-assert(not plate.FGFRarityMarker:IsShown(), "an untiered nameplate shows no tag")
+assert(not Marker(plate):IsShown(), "an untiered nameplate shows no tag")
 
 -- A tiered unit still marks the recycled plate, again without touching its colours.
 harness.env.UnitName = function(unit)
@@ -477,15 +549,15 @@ end
 Mock.guids.nameplate1 = GuidFor("shiny", "p")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
 AssertPlateColoursUntouched("a tiered unit on a recycled nameplate")
-assert(plate.FGFRarityMarker:IsShown(), "a tiered unit shows its tag on a recycled plate")
+assert(Marker(plate):IsShown(), "a tiered unit shows its tag on a recycled plate")
 assert(
-	plate.FGFRarityMarker:GetAtlas() == "Professions-Icon-Quality-Tier4",
+	Marker(plate):GetAtlas() == "Professions-Icon-Quality-Tier4",
 	"a shiny nameplate mark is the fourth quality mark"
 )
 plateAttached = false
 Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
 AssertPlateColoursUntouched("a recycled nameplate removed again")
-assert(not plate.FGFRarityMarker:IsShown(), "clearing a tiered nameplate hides its tag")
+assert(not Marker(plate):IsShown(), "clearing a tiered nameplate hides its tag")
 
 -- Both stock layouts keep the mark clear of the client's own left badge and buff row. The Classic fixture keeps the
 -- health bar's 3.5-unit inset, which the old bar-left anchor still left inside the 22-unit raid target slot.
@@ -502,10 +574,10 @@ harness.env.UnitName = function(unit)
 end
 Mock.guids.nameplate9 = GuidFor("gold", "classic")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate9")
-local classicPoint, classicRelative, classicRelativePoint, classicX = Mock.Point(classicPlate.FGFRarityMarker)
-AssertClears(classicPlate.FGFRarityMarker, classic.buffs, classic.container, "the Classic mark clears both buff icons")
+local classicPoint, classicRelative, classicRelativePoint, classicX = Mock.Point(Marker(classicPlate))
+AssertClears(Marker(classicPlate), classic.buffs, classic.container, "the Classic mark clears both buff icons")
 AssertClears(
-	classicPlate.FGFRarityMarker,
+	Marker(classicPlate),
 	classic.classification,
 	classic.container,
 	"the Classic mark clears the classification frame"
@@ -520,7 +592,7 @@ assert(
 assert(LeftEdge(classic.healthBar, classic.container) == 3.5, "the Classic fixture keeps the stock bar inset")
 classicAttached = false
 Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate9")
-assert(not classicPlate.FGFRarityMarker:IsShown(), "removing a Classic nameplate clears its mark")
+assert(not Marker(classicPlate):IsShown(), "removing a Classic nameplate clears its mark")
 
 -- The reported collision: a stock plate with no raid icon and no classification badge, two buffs. Both badge frames
 -- carry collapsesLayout, so the hidden 22- and 20-unit slots vanish; the buff row's right edge lands 5 units left of
@@ -549,12 +621,11 @@ assert(
 	"the buff row sits 5 units left of the collapsed badge slot, not 47"
 )
 assert(
-	LeftEdge(collapsed.plate.FGFRarityMarker, collapsed.container) + FrameWidth(collapsed.plate.FGFRarityMarker)
+	LeftEdge(Marker(collapsed.plate), collapsed.container) + FrameWidth(Marker(collapsed.plate))
 		<= LeftEdge(collapsed.buffs, collapsed.container),
 	"the mark clears both buffs when no badges are shown"
 )
-local collapsedPoint, collapsedRelative, collapsedRelativePoint, collapsedX =
-	Mock.Point(collapsed.plate.FGFRarityMarker)
+local collapsedPoint, collapsedRelative, collapsedRelativePoint, collapsedX = Mock.Point(Marker(collapsed.plate))
 assert(
 	collapsedPoint == "RIGHT"
 		and collapsedRelative == collapsed.buffs
@@ -580,7 +651,7 @@ harness.env.UnitName = function(unit)
 end
 Mock.guids.nameplate14 = GuidFor("gold", "hidden-row")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate14")
-local hiddenPoint, hiddenRelative, hiddenRelativePoint, hiddenX = Mock.Point(hiddenRow.plate.FGFRarityMarker)
+local hiddenPoint, hiddenRelative, hiddenRelativePoint, hiddenX = Mock.Point(Marker(hiddenRow.plate))
 assert(
 	hiddenPoint == "RIGHT"
 		and hiddenRelative == hiddenRow.classification
@@ -609,7 +680,7 @@ appear.buffsShown = false
 appear.auras:UpdateShownState()
 Mock.guids.nameplate15 = GuidFor("silver", "buffs-appear")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate15")
-local appearPoint, appearRelative = Mock.Point(appearPlate.FGFRarityMarker)
+local appearPoint, appearRelative = Mock.Point(Marker(appearPlate))
 assert(
 	appearPoint == "RIGHT" and appearRelative == appear.classification,
 	"with no buff row shown the mark waits on the classification frame"
@@ -618,7 +689,8 @@ appear.buffCount = 2
 appear.buffsShown = true
 appear.auras:UpdateShownState()
 appear.auras:RefreshAuras()
-local appearedPoint, appearedRelative, appearedRelativePoint, appearedX = Mock.Point(appearPlate.FGFRarityMarker)
+harness:RunTimers()
+local appearedPoint, appearedRelative, appearedRelativePoint, appearedX = Mock.Point(Marker(appearPlate))
 assert(
 	appearedPoint == "RIGHT"
 		and appearedRelative == appear.buffs
@@ -627,7 +699,7 @@ assert(
 	"buffs appearing move the existing mark to the row's left edge"
 )
 AssertClears(
-	appearPlate.FGFRarityMarker,
+	Marker(appearPlate),
 	appear.buffs,
 	appear.container,
 	"the moved mark clears both icons that appeared after it was created"
@@ -655,7 +727,7 @@ restricted.auras:UpdateShownState()
 Mock.guids.nameplate19 = GuidFor("silver", "restricted")
 local markedOk, markError = pcall(Mock.Fire, "NAME_PLATE_UNIT_ADDED", "nameplate19")
 assert(markedOk, "marking a nameplate never measures its restricted regions: " .. tostring(markError))
-local restrictedMarker = restrictedPlate.FGFRarityMarker
+local restrictedMarker = Marker(restrictedPlate)
 assert(Mock.IsRestricted(restrictedMarker), "the nameplate mark is a restricted region")
 local placedPoint, placedRelative = Mock.Point(restrictedMarker)
 assert(
@@ -671,6 +743,7 @@ local shownOk, shownError = pcall(restricted.auras.UpdateShownState, restricted.
 assert(shownOk, "the shown-state hook never measures the restricted mark: " .. tostring(shownError))
 local refreshedOk, refreshedError = pcall(restricted.auras.RefreshAuras, restricted.auras)
 assert(refreshedOk, "the aura refresh hook never measures the restricted mark: " .. tostring(refreshedError))
+harness:RunTimers()
 local movedCalls = Mock.SetPointCalls(restrictedMarker)
 assert(movedCalls == placedCalls + 1, "a changed anchor sets one new point")
 local movedPoint, movedRelative = Mock.Point(restrictedMarker)
@@ -686,11 +759,13 @@ local againOk, againError = pcall(restricted.auras.UpdateShownState, restricted.
 assert(againOk, "a repeated shown state never measures the restricted mark: " .. tostring(againError))
 local againRefreshOk, againRefreshError = pcall(restricted.auras.RefreshAuras, restricted.auras)
 assert(againRefreshOk, "a repeated aura refresh never measures the restricted mark: " .. tostring(againRefreshError))
+harness:RunTimers()
 assert(Mock.SetPointCalls(restrictedMarker) == movedCalls, "an unchanged anchor does not call SetPoint again")
 
 restricted.buffsShown = false
 local hiddenOk, hiddenError = pcall(restricted.auras.UpdateShownState, restricted.auras)
 assert(hiddenOk, "hiding the buff row never measures the restricted mark: " .. tostring(hiddenError))
+harness:RunTimers()
 local backPoint, backRelative = Mock.Point(restrictedMarker)
 assert(
 	backPoint == "RIGHT" and backRelative == restricted.classification,
@@ -700,6 +775,7 @@ local hiddenCalls = Mock.SetPointCalls(restrictedMarker)
 assert(hiddenCalls == movedCalls + 1, "hiding the buff row sets one new point")
 local settledOk, settledError = pcall(restricted.auras.UpdateShownState, restricted.auras)
 assert(settledOk, "a repeated hidden state never measures the restricted mark: " .. tostring(settledError))
+harness:RunTimers()
 assert(
 	Mock.SetPointCalls(restrictedMarker) == hiddenCalls,
 	"a reanchor onto the anchor already set does not call SetPoint"
@@ -725,7 +801,7 @@ Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate16")
 local oneBuffLeft = LeftEdge(growing.buffs, growing.container)
 growing.buffCount = 2
 growing.auras:RefreshAuras()
-local grewPoint, grewRelative, grewRelativePoint, grewX = Mock.Point(growingPlate.FGFRarityMarker)
+local grewPoint, grewRelative, grewRelativePoint, grewX = Mock.Point(Marker(growingPlate))
 assert(
 	grewPoint == "RIGHT" and grewRelative == growing.buffs and grewRelativePoint == "LEFT" and grewX == -PLATE_MARK_GAP,
 	"a second buff keeps the mark on the row's left edge"
@@ -735,7 +811,7 @@ assert(
 	"the second icon grows the row another 25 units left"
 )
 AssertClears(
-	growingPlate.FGFRarityMarker,
+	Marker(growingPlate),
 	growing.buffs,
 	growing.container,
 	"the mark clears the row after it grows to two icons"
@@ -743,10 +819,9 @@ AssertClears(
 growingAttached = false
 Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate16")
 
--- NamePlateAurasMixin:SetUnit registers its CVar callbacks with the original UpdateShownState and RefreshAuras before
--- NAME_PLATE_UNIT_ADDED lets Field Guide install post-hooks. A CVar change therefore calls the saved originals and
--- hides or shows the row without passing through those hooks. The registry mock fires Field Guide's callback before
--- the native one, because registry order is unspecified; only a deferred reanchor can wait for the native work.
+-- A CVar change reaches the aura frame through Blizzard's saved callback, which calls UpdateShownState and therefore
+-- SetShown on the frame and its buff row. Field Guide installs no CVar callback and replaces no method: its OnShow and
+-- OnHide hooks see the native SetShown calls and reanchor one frame later, after the native work has finished.
 local auraCvars = {
 	ENEMY_NPC_AURA_DISPLAY_CVAR = "nameplateEnemyNpcAuraDisplay",
 	ENEMY_PLAYER_AURA_DISPLAY_CVAR = "nameplateEnemyPlayerAuraDisplay",
@@ -808,10 +883,11 @@ for _, cvar in ipairs({
 	auraCvars.AURA_SCALE_CVAR,
 	auraCvars.SHOW_ALL_PERSONAL_AURAS_CVAR,
 }) do
-	assert(#(cvarRegistry.callbacks[cvar] or {}) == 2, "Field Guide follows the native CVar " .. cvar)
+	assert(#(cvarRegistry.callbacks[cvar] or {}) == 1, "Field Guide adds no CVar callback for " .. cvar)
 end
-assert(cvarPlate.auras.UpdateShownState ~= savedShownState, "the plate now carries Field Guide's instance hook")
-local cvarStartPoint, cvarStartRelative = Mock.Point(cvarPlate.plate.FGFRarityMarker)
+assert(cvarPlate.auras.UpdateShownState == savedShownState, "Field Guide leaves the aura method in place")
+assert(cvarPlate.auras.RefreshAuras == savedRefreshAuras, "Field Guide leaves the aura refresh in place")
+local cvarStartPoint, cvarStartRelative = Mock.Point(Marker(cvarPlate.plate))
 assert(
 	cvarStartPoint == "RIGHT" and cvarStartRelative == cvarPlate.buffs,
 	"the saved-original test starts with the mark on the buff row"
@@ -820,14 +896,14 @@ for _, cvar in ipairs(shownStateCvars) do
 	cvarPlate.buffsShown = false
 	cvarRegistry:Fire(cvar)
 	assert(not cvarPlate.buffs:IsShown(), cvar .. ": the native saved callback hides the row")
-	local pendingPoint, pendingRelative = Mock.Point(cvarPlate.plate.FGFRarityMarker)
+	local pendingPoint, pendingRelative = Mock.Point(Marker(cvarPlate.plate))
 	assert(
 		pendingPoint == "RIGHT" and pendingRelative == cvarPlate.buffs,
 		cvar .. ": before the deferred reanchor the mark still follows the hidden row"
 	)
 	harness:RunTimers()
 	local savedHiddenPoint, savedHiddenRelative, savedHiddenRelativePoint, savedHiddenX =
-		Mock.Point(cvarPlate.plate.FGFRarityMarker)
+		Mock.Point(Marker(cvarPlate.plate))
 	assert(
 		savedHiddenPoint == "RIGHT"
 			and savedHiddenRelative == cvarPlate.classification
@@ -840,7 +916,7 @@ for _, cvar in ipairs(shownStateCvars) do
 	cvarRegistry:Fire(cvar)
 	assert(cvarPlate.buffs:IsShown(), cvar .. ": the native saved callback shows the row again")
 	harness:RunTimers()
-	local shownPoint, shownRelative = Mock.Point(cvarPlate.plate.FGFRarityMarker)
+	local shownPoint, shownRelative = Mock.Point(Marker(cvarPlate.plate))
 	assert(
 		shownPoint == "RIGHT" and shownRelative == cvarPlate.buffs,
 		cvar .. ": the deferred reanchor follows the row back out"
@@ -848,7 +924,7 @@ for _, cvar in ipairs(shownStateCvars) do
 end
 cvarPlateAttached = false
 Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate18")
-assert(not cvarPlate.plate.FGFRarityMarker:IsShown(), "removing the saved-original plate clears its mark")
+assert(not Marker(cvarPlate.plate):IsShown(), "removing the saved-original plate clears its mark")
 
 -- A plate is recycled between units. It can lose its buff row while detached and come back to a new unit, so the
 -- anchor chosen for the old unit must not survive the recycle; the mark follows the row's current state.
@@ -865,13 +941,14 @@ harness.env.UnitName = function(unit)
 end
 Mock.guids.nameplate17 = GuidFor("shiny", "recycle")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate17")
-local recycledPoint, recycledRelative = Mock.Point(recycledPlate.FGFRarityMarker)
+local recycledPoint, recycledRelative = Mock.Point(Marker(recycledPlate))
 assert(recycledPoint == "RIGHT" and recycledRelative == recycled.buffs, "the first unit's mark starts on the buff row")
 recycledAttached = false
 Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate17")
-assert(not recycledPlate.FGFRarityMarker:IsShown(), "the detached plate hides its mark")
+assert(not Marker(recycledPlate):IsShown(), "the detached plate hides its mark")
 recycled.buffsShown = false
 recycled.auras:UpdateShownState()
+harness:RunTimers()
 harness.env.UnitName = function(unit)
 	return unit == "nameplate17" and gold.name or "Tester"
 end
@@ -879,7 +956,7 @@ Mock.guids.nameplate17 = GuidFor("gold", "recycle-again")
 recycledAttached = true
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate17")
 local recycledAgainPoint, recycledAgainRelative, recycledAgainPointRelative, recycledAgainX =
-	Mock.Point(recycledPlate.FGFRarityMarker)
+	Mock.Point(Marker(recycledPlate))
 assert(
 	recycledAgainPoint == "RIGHT"
 		and recycledAgainRelative == recycled.classification
@@ -887,7 +964,7 @@ assert(
 		and recycledAgainX == -PLATE_MARK_GAP,
 	"a recycled plate with no buff row reanchors to the classification frame"
 )
-assert(recycledPlate.FGFRarityMarker:IsShown(), "the recycled plate shows the new unit's mark")
+assert(Marker(recycledPlate):IsShown(), "the recycled plate shows the new unit's mark")
 recycledAttached = false
 Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate17")
 
@@ -916,7 +993,7 @@ end
 Mock.guids.nameplate12 = GuidFor("silver", "fallback-classification")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate12")
 local classificationPoint, classificationRelative, classificationRelativePoint, classificationX =
-	Mock.Point(classificationPlate.FGFRarityMarker)
+	Mock.Point(Marker(classificationPlate))
 assert(
 	classificationPoint == "RIGHT"
 		and classificationRelative == classificationFrame.ClassificationFrame
@@ -941,7 +1018,7 @@ harness.env.UnitName = function(unit)
 end
 Mock.guids.nameplate13 = GuidFor("gold", "fallback-raid")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate13")
-local raidPoint, raidRelative, raidRelativePoint, raidX = Mock.Point(raidPlate.FGFRarityMarker)
+local raidPoint, raidRelative, raidRelativePoint, raidX = Mock.Point(Marker(raidPlate))
 assert(
 	raidPoint == "RIGHT"
 		and raidRelative == raidFrame.RaidTargetFrame
@@ -964,7 +1041,7 @@ harness.env.UnitName = function(unit)
 end
 Mock.guids.nameplate10 = GuidFor("silver", "bare")
 Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate10")
-local barePoint, bareRelative, bareRelativePoint, bareX = Mock.Point(barePlate.FGFRarityMarker)
+local barePoint, bareRelative, bareRelativePoint, bareX = Mock.Point(Marker(barePlate))
 assert(
 	barePoint == "RIGHT"
 		and bareRelative == bareFrame.healthBar
@@ -972,7 +1049,7 @@ assert(
 		and bareX == -PLATE_MARK_GAP,
 	"a nameplate without the stock frames falls back to the bar's left edge less 2"
 )
-assert(barePlate.FGFRarityMarker:IsShown(), "the fallback still shows the mark")
+assert(Marker(barePlate):IsShown(), "the fallback still shows the mark")
 
 -- A plate the addon first sees with no tier keeps the client's own colours and shows no mark.
 local freshFrame = Mock.CreateFrame("Frame")
@@ -999,7 +1076,7 @@ assert(freshHealthCalls() == 0, "an untiered plate is never given a health colou
 assert(freshNameCalls() == 0, "an untiered plate is never given a name colour")
 AssertColour(freshFrame.healthBar, friendlyReaction, "an untiered plate keeps the client's health colour")
 AssertTextColour(freshFrame.name, friendlyReaction, "an untiered plate keeps the client's name colour")
-assert(not freshPlate.FGFRarityMarker:IsShown(), "an untiered plate shows no tier mark")
+assert(not Marker(freshPlate):IsShown(), "an untiered plate shows no tier mark")
 
 -- The kill path only counts units the player can attack, so a friendly vendor or quest giver has no spawn tier: a
 -- GUID that would roll silver, gold or shiny still paints the plain bronze frame, with no rare frame, ornament, tag or
@@ -1015,12 +1092,47 @@ for _, tier in ipairs({ "silver", "gold", "shiny" }) do
 	Mock.guids.target = GuidFor(tier, "friendly-target")
 	Mock.Fire("PLAYER_TARGET_CHANGED")
 	assert(not FrameShown(), label .. ": no silver frame")
-	assert(not target.FGFRarityArt.ornament:IsShown(), label .. ": no ornament")
-	assert(not target.FGFRarityArt.anim:IsPlaying(), label .. ": no sheen")
+	assert(not TargetOrnament():IsShown(), label .. ": no ornament")
+	assert(not TargetSheenAnimation():IsPlaying(), label .. ": no sheen")
 
 	Mock.guids.nameplate3 = GuidFor(tier, "friendly-plate")
 	Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
-	assert(not freshPlate.FGFRarityMarker:IsShown(), label .. ": no plate mark")
+	assert(not Marker(freshPlate):IsShown(), label .. ": no plate mark")
+end
+
+-- The first discovery timer may fire after the plate starts a new creature's flash.
+do
+	local reusedPlate = NewStockPlate(false, false, 0).plate
+	local first, second = { id = 2991, name = "First discovery" }, { id = 2992, name = "Second discovery" }
+	byName[first.name], byName[second.name] = first, second
+	local current = first
+	harness.env.C_NamePlate = {
+		GetNamePlateForUnit = function()
+			return reusedPlate
+		end,
+	}
+	harness.env.UnitName = function()
+		return current.name
+	end
+
+	local state = ns.GetCharacterState(true)
+	ns.Model.RecordSighting(state, first.id, Mock.clock, "Fixture Zone")
+	Mock.guids.nameplate21 = GuidFor("shiny", "flash-first")
+	Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate21")
+	local mark = Marker(reusedPlate)
+	assert(mark:GetAlpha() == 1, "first discovery starts bright")
+	local finishFirst = table.remove(Mock.timers)
+
+	Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate21")
+	current = second
+	ns.Model.RecordSighting(state, second.id, Mock.clock, "Fixture Zone")
+	Mock.guids.nameplate21 = GuidFor("shiny", "flash-second")
+	Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate21")
+	assert(Marker(reusedPlate) == mark and mark:GetAlpha() == 1, "second discovery starts bright on the reused marker")
+	finishFirst()
+	assert(mark:GetAlpha() == 1, "the old timer leaves the second discovery bright")
+	harness:RunTimers()
+	assert(mark:GetAlpha() == 0.72, "the second discovery dims after its own timer")
 end
 
 print("rarity: ok")

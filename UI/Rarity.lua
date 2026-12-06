@@ -66,6 +66,27 @@ local discoveredThisSession = {}
 ---@type table<string, table>
 local platesByUnit = {}
 
+-- Addon-owned state keyed weakly by the client's frames, so no field is written on a Blizzard table and a dropped
+-- plate costs nothing. `plateMarkers` maps a nameplate owner to the marker parented to it; `visibilityOwners` maps an
+-- AurasFrame or BuffListFrame carrying our OnShow/OnHide hooks to its owner. Both sides are weak: the engine owns
+-- every plate and its regions, so a dropped frame leaves no state behind.
+---@type table<table, Texture>
+local plateMarkers = setmetatable({}, { __mode = "kv" })
+---@type table<Texture, table>
+local pendingFlashes = setmetatable({}, { __mode = "k" })
+---@type table<table, table>
+local visibilityOwners = setmetatable({}, { __mode = "kv" })
+-- The AurasFrame and BuffListFrame already carrying our visibility hooks. HookScript is the client's supported way
+-- to watch a Blizzard frame's shown state, and the hook is installed once per frame across plate recycling.
+---@type table<table, boolean>
+local watchedAuras = setmetatable({}, { __mode = "k" })
+---@type table<table, boolean>
+local watchedBuffs = setmetatable({}, { __mode = "k" })
+-- Owners whose current aura frame just changed shown state, deduplicated until the one deferred update runs.
+---@type table<table, boolean>
+local pendingOwners = setmetatable({}, { __mode = "k" })
+local reanchorScheduled = false
+
 ---@type table<string, string>
 local previewTiers = {}
 local previewNext = 0
@@ -174,11 +195,10 @@ end
 
 -- LootUpgradeFrame's sheen timing, looping: the same fade in, travel and fade out, with a short hold between sweeps.
 -- The sheen is cosmetic and owns no protected frame, so it plays in combat too.
----@param target table
 ---@param container table
 ---@param sheens table
 ---@return table
-local function CreateSheenAnimation(target, container, sheens)
+local function CreateSheenAnimation(container, sheens)
 	local group = container:CreateAnimationGroup()
 	group:SetLooping("REPEAT")
 	for _, sheen in ipairs(sheens) do
@@ -206,7 +226,6 @@ local function CreateSheenAnimation(target, container, sheens)
 		travel:SetDuration(SHEEN_TRAVEL_DURATION)
 		travel:SetOrder(1)
 	end
-	target.FGFRaritySheenAnim = group
 	return group
 end
 
@@ -218,12 +237,17 @@ end
 ---@field ornamentMask MaskTexture
 ---@field anim AnimationGroup
 
+-- The art over the client's target frame, keyed weakly by that frame. The client owns the frame and every region on
+-- it, so nothing is written on its table; a dropped TargetFrame takes its entry and with it the region references.
+---@type table<table, FGFRarityTargetArt>
+local targetArtByFrame = setmetatable({}, { __mode = "k" })
+
 ---@param target table?
 ---@return FGFRarityTargetArt?
 local function CreateTargetArt(target)
-	local existing = target and target.FGFRarityArt
-	if type(existing) == "table" then
-		return existing --[[@as FGFRarityTargetArt]]
+	local existing = target and targetArtByFrame[target]
+	if existing then
+		return existing
 	end
 	local container = target and target.TargetFrameContainer
 	local source = container and container.FrameTexture
@@ -258,11 +282,10 @@ local function CreateTargetArt(target)
 		-- art-ok: the ornament is square 256 px art drawn at 128 units on both sides
 		mask:SetTexture(ORNAMENT_TEXTURES.shiny, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
 	end)
-	local anim = CreateSheenAnimation(target, container, { ornamentSheen })
+	local anim = CreateSheenAnimation(container, { ornamentSheen })
 
 	ring:Hide()
 	ornament:Hide()
-	target.FGFRarityFrame = { ring }
 	local art = {
 		ring = ring,
 		ringMask = ringMask,
@@ -271,7 +294,7 @@ local function CreateTargetArt(target)
 		ornamentMask = ornamentMask,
 		anim = anim,
 	}
-	target.FGFRarityArt = art
+	targetArtByFrame[target] = art
 	return art
 end
 
@@ -374,69 +397,74 @@ local function AnchorPlateMarker(marker, frame, healthBar)
 	PlacePlateMarker(marker, anchor, relativePoint, offsetX)
 end
 
----@param owner table?
-local function ReanchorPlate(owner)
-	local marker = owner and owner.FGFRarityMarker
-	if type(marker) ~= "table" then
-		return
-	end
-	local frame = owner and owner.UnitFrame
-	local healthBar = frame and frame.healthBar
-	if healthBar then
-		AnchorPlateMarker(marker, frame, healthBar)
+-- Reanchor only the plates whose own frame changed in the last frame. The client changes a nameplate's aura
+-- visibility outside our events: UpdateShownState shows or hides AurasFrame with SetShown, and its enemy/player/
+-- friend branches do the same for BuffListFrame (Blizzard_NamePlateAuras.lua:440-525). OnShow and OnHide are the
+-- supported signals for that; a CVar change reaches them through the native callback that calls SetShown.
+-- RefreshAuras only lays the row out again, and the marker already follows the row's own left edge as it grows, so
+-- it needs no reanchor.
+local function FlushOwners()
+	reanchorScheduled = false
+	local pending = pendingOwners
+	pendingOwners = setmetatable({}, { __mode = "k" })
+	for owner in pairs(pending) do
+		local marker = plateMarkers[owner]
+		local frame = owner.UnitFrame
+		local healthBar = frame and frame.healthBar
+		if marker and healthBar then
+			AnchorPlateMarker(marker, frame, healthBar)
+		end
 	end
 end
 
--- The client changes a nameplate's buff row outside our events: SetUnit calls UpdateShownState and then RefreshAuras,
--- the aura CVars call UpdateShownState and SHOW_ALL_PERSONAL_AURAS calls RefreshAuras, and RefreshAuras lays the list
--- out again after every added, removed or rescaled aura (Blizzard_NamePlateAuras.lua:92-135, 363-404, 541-575).
--- Secure post-hooks catch calls made through the instance, but SetUnit registers its CVar callbacks with the original
--- methods before NAME_PLATE_UNIT_ADDED lets us install those hooks, so a CVar change would bypass them. The same CVar
--- registry callbacks below catch that saved-original path; their reanchor is deferred one frame because registry
--- callbacks run in table order, not registration order. Both are installed once per AurasFrame, which the plate keeps
--- across recycling; the callback reads the plate's current UnitFrame so a replacement skin is followed too.
+-- A shown-state script belongs to an AurasFrame or BuffListFrame. Queue its plate only while that frame is still
+-- the plate's current one; a stale frame left by a replaced skin is ignored.
+---@param frame table
+local function OnVisibilityChanged(frame)
+	local owner = visibilityOwners[frame]
+	local unitFrame = owner and owner.UnitFrame
+	local auras = unitFrame and unitFrame.AurasFrame
+	if not auras or (frame ~= auras and frame ~= auras.BuffListFrame) then
+		return
+	end
+	pendingOwners[owner] = true
+	if reanchorScheduled then
+		return
+	end
+	reanchorScheduled = true
+	if C_Timer and C_Timer.After then
+		C_Timer.After(0, FlushOwners)
+	else
+		FlushOwners()
+	end
+end
+
+-- Watch the two stock frames whose shown state picks the marker's anchor. HookScript is allowed on a Blizzard frame
+-- and is fired by the native SetShown calls above; no method is replaced and no field is stored on the client's
+-- table. Hooks live once per frame, which the plate keeps across recycling, and every callback reads the plate's
+-- current UnitFrame so a replacement skin is followed too.
 ---@param owner table?
 ---@param frame table?
 local function WatchPlate(owner, frame)
 	local auras = frame and frame.AurasFrame
-	if type(auras) ~= "table" or auras.FGFRarityWatched == true then
+	if type(auras) ~= "table" then
 		return
 	end
-	auras.FGFRarityWatched = true
-	local function reanchor()
-		ReanchorPlate(owner)
+	visibilityOwners[auras] = owner
+	if not watchedAuras[auras] then
+		watchedAuras[auras] = true
+		auras:HookScript("OnShow", OnVisibilityChanged)
+		auras:HookScript("OnHide", OnVisibilityChanged)
 	end
-	local function reanchorLater()
-		C_Timer.After(0, reanchor)
-	end
-	if type(auras.UpdateShownState) == "function" then
-		hooksecurefunc(auras, "UpdateShownState", reanchor)
-	end
-	if type(auras.RefreshAuras) == "function" then
-		hooksecurefunc(auras, "RefreshAuras", reanchor)
-	end
-	local constants = _G.NamePlateConstants
-	local registry = _G.CVarCallbackRegistry
-	if type(constants) ~= "table" or type(registry) ~= "table" then
-		return
-	end
-	-- The pinned annotations infer the registry's mixin-plus-Frame construction as a union, so narrow it to the
-	-- native type its construction produces now that the runtime check has proved it is a table.
-	---@cast registry FGFCVarCallbackRegistry
-	local cvarOwner = {}
-	for _, cvar in ipairs({
-		constants.ENEMY_NPC_AURA_DISPLAY_CVAR,
-		constants.ENEMY_PLAYER_AURA_DISPLAY_CVAR,
-		constants.FRIENDLY_PLAYER_AURA_DISPLAY_CVAR,
-		constants.SHOW_DEBUFFS_ON_FRIENDLY_CVAR,
-		constants.AURA_SCALE_CVAR,
-		constants.SHOW_ALL_PERSONAL_AURAS_CVAR,
-	}) do
-		if type(cvar) == "string" then
-			registry:RegisterCallback(cvar, reanchorLater, cvarOwner)
+	local buffs = auras.BuffListFrame
+	if type(buffs) == "table" then
+		visibilityOwners[buffs] = owner
+		if not watchedBuffs[buffs] then
+			watchedBuffs[buffs] = true
+			buffs:HookScript("OnShow", OnVisibilityChanged)
+			buffs:HookScript("OnHide", OnVisibilityChanged)
 		end
 	end
-	auras.FGFRarityCVarOwner = cvarOwner
 end
 
 ---@param owner table?
@@ -450,25 +478,27 @@ local function UpdateAccent(owner, frame, healthBar, tier, discovery)
 	end
 	local color = Rarity.COLORS[tier]
 	local mark = PLATE_MARKS[tier]
-	local marker = owner.FGFRarityMarker
-	if type(marker) == "function" then
-		marker = nil
-	end
+	local marker = plateMarkers[owner]
 	if not marker and healthBar and owner.CreateTexture then
 		marker = owner:CreateTexture(nil, "OVERLAY")
-		owner.FGFRarityMarker = marker
+		plateMarkers[owner] = marker
 	end
 	if marker then
 		AnchorPlateMarker(marker, frame, healthBar)
 		WatchPlate(owner, frame)
+		pendingFlashes[marker] = nil
 		if color and mark then
 			Art.PaintTierIcon(marker, tier, 17)
 			marker:SetVertexColor(1, 1, 1, 1)
 			marker:Show()
 			marker:SetAlpha(discovery and 1 or PLATE_ACCENT_ALPHA)
 			if discovery and C_Timer and C_Timer.After then
+				local flash = {}
+				pendingFlashes[marker] = flash
 				C_Timer.After(0.7, function()
-					if marker then
+					-- The plate may have shown another creature since this flash began.
+					if pendingFlashes[marker] == flash then
+						pendingFlashes[marker] = nil
 						marker:SetAlpha(PLATE_ACCENT_ALPHA)
 					end
 				end)
