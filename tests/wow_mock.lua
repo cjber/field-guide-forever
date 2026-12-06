@@ -308,6 +308,13 @@ end
 -- An animation group plays until stopped; its animations only record what they were given.
 function methods:CreateAnimationGroup()
 	local group = NewRegion("AnimationGroup", nil, self)
+	-- A frame tracks the groups created on it, as the client's GetAnimationGroups does.
+	local groups = rawget(self, "_animationGroups")
+	if not groups then
+		groups = {}
+		rawset(self, "_animationGroups", groups)
+	end
+	groups[#groups + 1] = group
 	group.animations = {}
 	group.playing = false
 	function group.Play(selfGroup)
@@ -788,6 +795,10 @@ function methods.SetPushedTexture() end
 
 function methods.GetRegions(self)
 	return unpack(rawget(self, "_regions") or {})
+end
+
+function methods.GetAnimationGroups(self)
+	return unpack(rawget(self, "_animationGroups") or {})
 end
 
 function methods.GetChildren()

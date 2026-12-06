@@ -115,35 +115,95 @@ local function AssertNoTint(piece, label)
 	assert(r == 1 and g == 1 and b == 1, label .. ": the art is never tinted")
 end
 
-local function FrameShown()
-	for _, piece in ipairs(target.FGFRarityFrame) do
-		if piece:IsShown() then
-			return true
+local SHEEN_ATLAS = "loottoast-sheen"
+local CIRCLE_MASK = "Interface\\Masks\\CircleMask"
+
+-- The addon's target art lives on the client's container; find each piece through the client's own region and
+-- animation lists, never through a field written on TargetFrame.
+local function ContainerRegions()
+	return { container:GetRegions() }
+end
+
+local function TargetTexture(atlasOrTexture)
+	for _, region in ipairs(ContainerRegions()) do
+		if
+			region._type == "Texture"
+			and (region:GetAtlas() == atlasOrTexture or rawget(region, "_texture") == atlasOrTexture)
+		then
+			return region
 		end
 	end
-	return false
+	error("no target texture for " .. atlasOrTexture)
+end
+
+local function TargetOrnament()
+	for _, region in ipairs(ContainerRegions()) do
+		if region._type == "Texture" and rawget(region, "_texture") ~= nil then
+			return region
+		end
+	end
+	error("no target ornament")
+end
+
+local function TargetMask(texture)
+	for _, region in ipairs(ContainerRegions()) do
+		if region._type == "MaskTexture" and region._texture == texture then
+			return region
+		end
+	end
+	error("no target mask for " .. texture)
+end
+
+local function TargetSheenAnimation()
+	local groups = { container:GetAnimationGroups() }
+	assert(#groups == 1, "the target container carries one sheen animation group")
+	return groups[1]
+end
+
+local function AssertNoTargetFields(label)
+	for key in pairs(target) do
+		assert(
+			not tostring(key):find("^FGFRarity"),
+			label .. ": the addon writes no field on TargetFrame (found " .. tostring(key) .. ")"
+		)
+	end
+end
+
+local function FrameShown()
+	return TargetTexture(RARE_FRAME):IsShown()
 end
 
 ---@param tier string
 ---@param label string
 local function AssertTargetFrame(tier, label)
-	local art = target.FGFRarityArt
-	assert(type(art) == "table", label .. ": the target frame gets the rarity art")
+	AssertNoTargetFields(label)
+	-- The addon draws only on the client's container: one ring, its mask, the ornament, its sheen and that sheen's
+	-- mask. No bar piece and no second sheen ever joins them.
+	assert(#ContainerRegions() == 6, label .. ": the rare frame's bar piece is never drawn")
+	local anim = TargetSheenAnimation()
+	assert(#anim.animations == 3, label .. ": the sheen registers fade-in, fade-out and travel")
+	assert(anim.looping == "REPEAT", label .. ": the sheen repeats")
+	local ring = TargetTexture(RARE_FRAME)
+	local ringMask = TargetMask(CIRCLE_MASK)
+	local ornament = TargetTexture(ORNAMENTS[tier])
+	local ornamentSheen = TargetTexture(SHEEN_ATLAS)
+	local ornamentMask = TargetMask(ORNAMENTS.shiny)
+	for _, animation in ipairs(anim.animations) do
+		assert(animation.target == ornamentSheen, label .. ": the sheen animates the ornament sheen")
+	end
 	local hasSilver = tier == "silver" or tier == "shiny"
-	assert(art.bar == nil and art.barMask == nil, label .. ": the rare frame's bar piece is never drawn")
-	assert(art.sheen == nil and art.sheenMask == nil, label .. ": no frame sheen is created")
 	if hasSilver then
-		assert(art.ring:IsShown(), label .. ": the silver rare-frame ring is shown")
-		assert(art.ring:GetAtlas() == RARE_FRAME, label .. ": it is the game's rare frame atlas")
-		assert(art.ring.atlasUseSize, label .. ": the rare frame keeps the atlas's own size")
-		AssertNoTint(art.ring, label)
-		local point, relativeTo, relativePoint, x, y = art.ring:GetPoint(1)
+		assert(ring:IsShown(), label .. ": the silver rare-frame ring is shown")
+		assert(ring:GetAtlas() == RARE_FRAME, label .. ": it is the game's rare frame atlas")
+		assert(ring.atlasUseSize, label .. ": the rare frame keeps the atlas's own size")
+		AssertNoTint(ring, label)
+		local point, relativeTo, relativePoint, x, y = ring:GetPoint(1)
 		assert(
 			point == "CENTER" and relativeTo == container and relativePoint == "CENTER" and x == 0 and y == 0,
 			label .. ": the ring piece keeps FrameTexture's own anchors"
 		)
-		assert(art.ring.mask == art.ringMask, label .. ": the ring piece is cut to the portrait circle")
-		local maskPoint, maskRelativeTo, maskRelativePoint, maskX, maskY = art.ringMask:GetPoint(1)
+		assert(ring.mask == ringMask, label .. ": the ring piece is cut to the portrait circle")
+		local maskPoint, maskRelativeTo, maskRelativePoint, maskX, maskY = ringMask:GetPoint(1)
 		assert(
 			maskPoint == "CENTER"
 				and maskRelativeTo == container.Portrait
@@ -152,31 +212,31 @@ local function AssertTargetFrame(tier, label)
 				and maskY == 0,
 			label .. ": the circle mask is centred on the portrait"
 		)
-		local maskWidth, maskHeight = art.ringMask:GetSize()
+		local maskWidth, maskHeight = ringMask:GetSize()
 		assert(maskWidth == 64 and maskHeight == 64, label .. ": the circle mask is the ring's outer diameter")
-		assert(art.ringMask._texture == "Interface\\Masks\\CircleMask", label .. ": the mask is the client's circle")
+		assert(ringMask._texture == CIRCLE_MASK, label .. ": the mask is the client's circle")
 	else
-		assert(not art.ring:IsShown(), label .. ": no silver ring on this tier")
+		assert(not ring:IsShown(), label .. ": no silver ring on this tier")
 	end
-	assert(art.ornament:IsShown(), label .. ": the " .. tier .. " ornament is shown")
-	assert(art.ornament._texture == ORNAMENTS[tier], label .. ": it is the " .. tier .. " laurel ornament file")
-	local width, height = art.ornament:GetSize()
+	assert(ornament:IsShown(), label .. ": the " .. tier .. " ornament is shown")
+	assert(ornament._texture == ORNAMENTS[tier], label .. ": it is the " .. tier .. " laurel ornament file")
+	local width, height = ornament:GetSize()
 	assert(width == 128 and height == 128, label .. ": the ornament keeps its square 128-unit size")
-	local point, relativeTo, relativePoint, x, y = art.ornament:GetPoint(1)
+	local point, relativeTo, relativePoint, x, y = ornament:GetPoint(1)
 	assert(
 		point == "CENTER" and relativeTo == container.Portrait and relativePoint == "CENTER" and x == 16 and y == 16,
 		label .. ": the ornament anchors its round hole over the portrait"
 	)
-	AssertNoTint(art.ornament, label)
+	AssertNoTint(ornament, label)
 	if tier == "shiny" then
-		assert(art.anim:IsPlaying(), label .. ": the shiny sheen animates")
-		assert(art.ornamentSheen:IsShown(), label .. ": the ornament sheen is shown")
-		assert(art.ornamentMask:IsShown(), label .. ": the ornament sheen mask is shown")
-		assert(art.ornamentSheen.mask == art.ornamentMask, label .. ": the ornament sheen is masked")
-		assert(art.ornamentMask._texture == ORNAMENTS.shiny, label .. ": the ornament mask is the shiny ornament file")
+		assert(anim:IsPlaying(), label .. ": the shiny sheen animates")
+		assert(ornamentSheen:IsShown(), label .. ": the ornament sheen is shown")
+		assert(ornamentMask:IsShown(), label .. ": the ornament sheen mask is shown")
+		assert(ornamentSheen.mask == ornamentMask, label .. ": the ornament sheen is masked")
+		assert(ornamentMask._texture == ORNAMENTS.shiny, label .. ": the ornament mask is the shiny ornament file")
 	else
-		assert(not art.anim:IsPlaying(), label .. ": only shiny animates")
-		assert(not art.ornamentSheen:IsShown(), label .. ": the sheen hides with the art")
+		assert(not anim:IsPlaying(), label .. ": only shiny animates")
+		assert(not ornamentSheen:IsShown(), label .. ": the sheen hides with the art")
 	end
 end
 
@@ -208,7 +268,8 @@ Mock.guids.target = GuidFor("bronze", "t")
 Mock.Fire("PLAYER_TARGET_CHANGED")
 AssertTargetColoursUntouched("a bronze target")
 assert(not FrameShown(), "an uncatalogued target hides the frame recolour")
-assert(not target.FGFRarityArt.ornament:IsShown(), "an uncatalogued target hides the ornament")
+AssertNoTargetFields("an uncatalogued target")
+assert(not TargetOrnament():IsShown(), "an uncatalogued target hides the ornament")
 chromeR, chromeG, chromeB, chromeA = chrome:GetVertexColor()
 assert(not chrome:IsDesaturated(), "the chrome stays untouched after cleanup")
 assert(
@@ -229,14 +290,14 @@ for _, classification in ipairs({ "rare", "rareelite", "elite", "minus" }) do
 	Mock.classification.target = classification
 	Mock.Fire("PLAYER_TARGET_CHANGED")
 	assert(not FrameShown(), "a " .. classification .. " target keeps the client's own frame without our art")
-	assert(not target.FGFRarityArt.ornament:IsShown(), "a " .. classification .. " target adds no ornament")
-	assert(not target.FGFRarityArt.anim:IsPlaying(), "a " .. classification .. " target starts no sheen")
+	assert(not TargetOrnament():IsShown(), "a " .. classification .. " target adds no ornament")
+	assert(not TargetSheenAnimation():IsPlaying(), "a " .. classification .. " target starts no sheen")
 end
 Mock.classification.target = "normal"
 Mock.boss.target = true
 Mock.Fire("PLAYER_TARGET_CHANGED")
 assert(not FrameShown(), "a boss target keeps the client's own frame without our art")
-assert(not target.FGFRarityArt.anim:IsPlaying(), "a boss target starts no sheen")
+assert(not TargetSheenAnimation():IsPlaying(), "a boss target starts no sheen")
 Mock.boss.target = false
 
 -- A dead target keeps the recolour: the frame should still read as its tier, just as the client's own frame does.
@@ -264,24 +325,25 @@ AssertTargetColoursUntouched("a target change after combat")
 AssertTargetFrame("shiny", "a shiny target after combat")
 
 -- The sheen is cosmetic and animates nothing protected, so a fight does not stop it; hiding the art does.
-local shinyArt = target.FGFRarityArt
+local shinyAnim = TargetSheenAnimation()
+local shinySheen = TargetTexture(SHEEN_ATLAS)
 harness.env.InCombatLockdown = function()
 	return true
 end
 Mock.Fire("PLAYER_TARGET_CHANGED")
-assert(shinyArt.anim:IsPlaying(), "the shiny sheen keeps playing in combat")
+assert(shinyAnim:IsPlaying(), "the shiny sheen keeps playing in combat")
 harness.env.InCombatLockdown = function()
 	return false
 end
 Mock.Fire("PLAYER_REGEN_ENABLED")
-assert(shinyArt.anim:IsPlaying(), "a combat-end relayout leaves the sheen playing")
+assert(shinyAnim:IsPlaying(), "a combat-end relayout leaves the sheen playing")
 harness.env.UnitName = function()
 	return "Uncatalogued"
 end
 Mock.guids.target = GuidFor("bronze", "t")
 Mock.Fire("PLAYER_TARGET_CHANGED")
-assert(not shinyArt.anim:IsPlaying(), "the sheen stops when the target art hides")
-assert(not shinyArt.ornamentSheen:IsShown(), "hiding the art hides the ornament sheen")
+assert(not shinyAnim:IsPlaying(), "the sheen stops when the target art hides")
+assert(not shinySheen:IsShown(), "hiding the art hides the ornament sheen")
 
 -- A nameplate is recycled between units, so a tier is marked by its quality icon only and never by the plate's own
 -- health colour or name. The fixture is a stock plate: the client anchors a 22 by 22 RaidTargetFrame's right edge on
@@ -1030,8 +1092,8 @@ for _, tier in ipairs({ "silver", "gold", "shiny" }) do
 	Mock.guids.target = GuidFor(tier, "friendly-target")
 	Mock.Fire("PLAYER_TARGET_CHANGED")
 	assert(not FrameShown(), label .. ": no silver frame")
-	assert(not target.FGFRarityArt.ornament:IsShown(), label .. ": no ornament")
-	assert(not target.FGFRarityArt.anim:IsPlaying(), label .. ": no sheen")
+	assert(not TargetOrnament():IsShown(), label .. ": no ornament")
+	assert(not TargetSheenAnimation():IsPlaying(), label .. ": no sheen")
 
 	Mock.guids.nameplate3 = GuidFor(tier, "friendly-plate")
 	Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate3")

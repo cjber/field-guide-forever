@@ -162,6 +162,17 @@ for _, companion in ipairs({ "stock", "Plater-like", "Threat-Plates-like" }) do
 		container.Portrait:SetPoint("CENTER", container, "CENTER", 55, 0)
 		target.healthbar = target.healthBar
 		G.TargetFrame = target
+		local function targetOrnament()
+			for _, region in ipairs({ container:GetRegions() }) do
+				if region:GetObjectType() == "Texture" and region:GetTexture() ~= nil then
+					return region
+				end
+			end
+		end
+		local function targetSheenPlaying()
+			local group = container:GetAnimationGroups()
+			return group and group:IsPlaying()
+		end
 		local clean = watchForeign(sim)
 		local function fire(event, unit)
 			sim.events.fire(event, unit)
@@ -187,7 +198,15 @@ for _, companion in ipairs({ "stock", "Plater-like", "Threat-Plates-like" }) do
 		end
 		sim.world.units.target = rare
 		fire("PLAYER_TARGET_CHANGED")
-		assert(target.FGFRarityArt and target.FGFRarityArt.ornament:IsShown(), "rare target ornament did not show")
+		assert(
+			rawget(target, "FGFRarityArt") == nil
+				and rawget(target, "FGFRarityFrame") == nil
+				and rawget(target, "FGFRaritySheenAnim") == nil,
+			"target frame carries no addon fields"
+		)
+		local ornament = assert(targetOrnament(), "rare target drew no ornament")
+		assert(ornament:IsShown(), "rare target ornament did not show")
+		assert(not targetSheenPlaying(), "a silver target starts no sheen")
 
 		-- Update both the skin's own regions and Blizzard's bgTexture while the marker is active. The latter is
 		-- a deliberate competing writer probe, not a claim that either companion uses Blizzard's background.
@@ -234,7 +253,7 @@ for _, companion in ipairs({ "stock", "Plater-like", "Threat-Plates-like" }) do
 		)
 		sim.world.units.target = nil
 		fire("PLAYER_TARGET_CHANGED")
-		assert(not target.FGFRarityArt.ornament:IsShown(), "target ornament did not clear")
+		assert(not assert(targetOrnament()):IsShown(), "target ornament did not clear")
 		assert(marker:IsVisible(), "target change must preserve the rare plate marker")
 		-- Native lookup may already have dropped the plate when removal arrives; FGF must use its stored plate.
 		active = nil

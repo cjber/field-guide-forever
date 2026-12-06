@@ -134,24 +134,69 @@ local RARE_FRAME = "UI-HUD-UnitFrame-Target-Rare-PortraitOn"
 local LAUREL_SILVER = "Interface\\AddOns\\FieldGuideForever\\media\\Rarity\\Laurel-Silver.tga"
 local LAUREL_GOLD = "Interface\\AddOns\\FieldGuideForever\\media\\Rarity\\Laurel-Gold.tga"
 local LAUREL_SHINY = "Interface\\AddOns\\FieldGuideForever\\media\\Rarity\\Laurel-Shiny.tga"
+
+-- The preview's target art lives on the client's container; read it through the client's own region and animation
+-- lists, never through a field written on TargetFrame.
+local function TargetTexture(atlasOrTexture)
+	for _, region in ipairs({ targetContainer:GetRegions() }) do
+		if
+			region._type == "Texture"
+			and (region:GetAtlas() == atlasOrTexture or rawget(region, "_texture") == atlasOrTexture)
+		then
+			return region
+		end
+	end
+	error("no target texture for " .. atlasOrTexture)
+end
+
+local function TargetOrnament()
+	for _, region in ipairs({ targetContainer:GetRegions() }) do
+		if region._type == "Texture" and rawget(region, "_texture") ~= nil then
+			return region
+		end
+	end
+	error("no target ornament")
+end
+
+local function TargetMask(texture)
+	for _, region in ipairs({ targetContainer:GetRegions() }) do
+		if region._type == "MaskTexture" and region._texture == texture then
+			return region
+		end
+	end
+	error("no target mask for " .. texture)
+end
+
+local function TargetSheenAnimation()
+	local groups = { targetContainer:GetAnimationGroups() }
+	assert(#groups == 1, "the target container carries one sheen animation group")
+	return groups[1]
+end
+
 AssertTargetColoursUntouched("a silver preview")
 assert(rawget(target, "FGFRarityTag") == nil, "the preview draws no tier tag")
-local previewArt = target.FGFRarityArt
+for key in pairs(target) do
+	assert(not tostring(key):find("^FGFRarity"), "the preview writes no field on TargetFrame")
+end
+local previewRing = TargetTexture(RARE_FRAME)
+local previewOrnament = TargetOrnament()
+local previewSheenMask = TargetMask(LAUREL_SHINY)
+local previewAnim = TargetSheenAnimation()
 local function PreviewFrameShown()
-	return previewArt.ring:IsShown()
+	return previewRing:IsShown()
 end
 assert(
-	PreviewFrameShown() and previewArt.ring:GetAtlas() == RARE_FRAME,
+	PreviewFrameShown() and previewRing:GetAtlas() == RARE_FRAME,
 	"the preview draws the game's silver rare-frame ring"
 )
-assert(previewArt.ring.atlasUseSize, "the preview rare frame keeps the atlas's own size")
+assert(previewRing.atlasUseSize, "the preview rare frame keeps the atlas's own size")
 assert(
-	previewArt.ornament:IsShown() and previewArt.ornament._texture == LAUREL_SILVER,
+	previewOrnament:IsShown() and previewOrnament._texture == LAUREL_SILVER,
 	"a silver preview draws the silver laurel"
 )
-local previewR, previewG, previewB = previewArt.ring:GetVertexColor()
+local previewR, previewG, previewB = previewRing:GetVertexColor()
 assert(
-	not previewArt.ring:IsDesaturated() and previewR == 1 and previewG == 1 and previewB == 1,
+	not previewRing:IsDesaturated() and previewR == 1 and previewG == 1 and previewB == 1,
 	"a silver preview keeps the silver art's own colour"
 )
 
@@ -163,20 +208,14 @@ end
 targetCreature("Gold Test Creature", "Creature-0-1-0-1-1100-0000000001")
 AssertTargetColoursUntouched("a gold preview")
 assert(not PreviewFrameShown(), "a gold preview adds no rare frame")
-assert(
-	previewArt.ornament:IsShown() and previewArt.ornament._texture == LAUREL_GOLD,
-	"a gold preview draws the gold laurel"
-)
-assert(not previewArt.anim:IsPlaying(), "a gold preview does not animate")
+assert(previewOrnament:IsShown() and previewOrnament._texture == LAUREL_GOLD, "a gold preview draws the gold laurel")
+assert(not previewAnim:IsPlaying(), "a gold preview does not animate")
 targetCreature("Shiny Test Creature", "Creature-0-1-0-1-2000-0000000001")
 AssertTargetColoursUntouched("a shiny preview")
 assert(PreviewFrameShown(), "a shiny preview keeps the silver rare frame")
-assert(
-	previewArt.ornament:IsShown() and previewArt.ornament._texture == LAUREL_SHINY,
-	"a shiny preview draws the shiny laurel"
-)
-assert(previewArt.ornamentMask._texture == LAUREL_SHINY, "the shiny laurel's sheen mask follows the same art")
-assert(previewArt.anim:IsPlaying(), "a shiny preview runs the sheen")
+assert(previewOrnament:IsShown() and previewOrnament._texture == LAUREL_SHINY, "a shiny preview draws the shiny laurel")
+assert(previewSheenMask._texture == LAUREL_SHINY, "the shiny laurel's sheen mask follows the same art")
+assert(previewAnim:IsPlaying(), "a shiny preview runs the sheen")
 
 -- Nameplates take the preview tier mark, but never the preview tier's colour on the plate itself. The fixture keeps
 -- the stock left badge and buff row: RaidTargetFrame's right edge on HealthBarsContainer's left, ClassificationFrame's
@@ -265,13 +304,13 @@ targetCreature("Silver Test Creature", GuidFor("silver", "friendly-preview-targe
 slash("preview")
 assert(ns.RarityPreviewActive(), "preview turns on for the friendly checks")
 assert(not PreviewFrameShown(), "a friendly preview target shows no rare frame")
-assert(not previewArt.ornament:IsShown(), "a friendly preview target shows no ornament")
-assert(not previewArt.anim:IsPlaying(), "a friendly preview target starts no sheen")
+assert(not previewOrnament:IsShown(), "a friendly preview target shows no ornament")
+assert(not previewAnim:IsPlaying(), "a friendly preview target starts no sheen")
 
 friendlyUnits.target = false
 targetCreature("Gold Test Creature", GuidFor("bronze", "preview-after-friendly-target"))
 assert(
-	previewArt.ornament:IsShown() and previewArt.ornament._texture == LAUREL_SILVER,
+	previewOrnament:IsShown() and previewOrnament._texture == LAUREL_SILVER,
 	"a friendly target does not consume the first preview tier"
 )
 assert(PreviewFrameShown(), "the next attackable creature takes the first preview tier")

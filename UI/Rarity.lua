@@ -193,11 +193,10 @@ end
 
 -- LootUpgradeFrame's sheen timing, looping: the same fade in, travel and fade out, with a short hold between sweeps.
 -- The sheen is cosmetic and owns no protected frame, so it plays in combat too.
----@param target table
 ---@param container table
 ---@param sheens table
 ---@return table
-local function CreateSheenAnimation(target, container, sheens)
+local function CreateSheenAnimation(container, sheens)
 	local group = container:CreateAnimationGroup()
 	group:SetLooping("REPEAT")
 	for _, sheen in ipairs(sheens) do
@@ -225,7 +224,6 @@ local function CreateSheenAnimation(target, container, sheens)
 		travel:SetDuration(SHEEN_TRAVEL_DURATION)
 		travel:SetOrder(1)
 	end
-	target.FGFRaritySheenAnim = group
 	return group
 end
 
@@ -237,12 +235,17 @@ end
 ---@field ornamentMask MaskTexture
 ---@field anim AnimationGroup
 
+-- The art over the client's target frame, keyed weakly by that frame. The client owns the frame and every region on
+-- it, so nothing is written on its table; a dropped TargetFrame takes its entry and with it the region references.
+---@type table<table, FGFRarityTargetArt>
+local targetArtByFrame = setmetatable({}, { __mode = "k" })
+
 ---@param target table?
 ---@return FGFRarityTargetArt?
 local function CreateTargetArt(target)
-	local existing = target and target.FGFRarityArt
-	if type(existing) == "table" then
-		return existing --[[@as FGFRarityTargetArt]]
+	local existing = target and targetArtByFrame[target]
+	if existing then
+		return existing
 	end
 	local container = target and target.TargetFrameContainer
 	local source = container and container.FrameTexture
@@ -277,11 +280,10 @@ local function CreateTargetArt(target)
 		-- art-ok: the ornament is square 256 px art drawn at 128 units on both sides
 		mask:SetTexture(ORNAMENT_TEXTURES.shiny, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
 	end)
-	local anim = CreateSheenAnimation(target, container, { ornamentSheen })
+	local anim = CreateSheenAnimation(container, { ornamentSheen })
 
 	ring:Hide()
 	ornament:Hide()
-	target.FGFRarityFrame = { ring }
 	local art = {
 		ring = ring,
 		ringMask = ringMask,
@@ -290,7 +292,7 @@ local function CreateTargetArt(target)
 		ornamentMask = ornamentMask,
 		anim = anim,
 	}
-	target.FGFRarityArt = art
+	targetArtByFrame[target] = art
 	return art
 end
 
