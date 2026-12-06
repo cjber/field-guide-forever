@@ -49,6 +49,17 @@ re-render; never fix only a PNG. Every user-facing feature has a scene listed in
   cjber, per WFA-33. `.pkgmeta` never includes tools, tests or screenshots. Read the live roots in
   `.sloppatrol/instructions.md` before deleting code as unused.
 
+## Core flows
+
+The flows players rely on, each walked by a scenario that must stay green (WFA-41). A change to
+how one behaves ships as a CurseForge beta first.
+
+- `/fg` opens the journal, a killed creature is listed, and picking it reads its research rank and tracks it: `tests/sim/journal_scenario.lua`
+- The journal's close button closes it without tainting the gamepad interface: `tests/sim/close_button_scenario.lua`
+- Hovering a creature adds its journal progress to the unit tooltip: `tests/sim/unit_tooltip_scenario.lua`
+- A silver, gold or shiny nameplate wears its mark without disturbing the nameplate addon drawing it: `tests/sim/rarity_companion_scenario.lua`
+- A discovery toast appears above the action bars where the player placed it: `tests/sim/toast_anchor_scenario.lua`
+
 ## Standards
 
 - `repo-standards`: the RS-* requirements every cjber and agent-labs-dev repo meets; its `audit.py` checks this repo.
