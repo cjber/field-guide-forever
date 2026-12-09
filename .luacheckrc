@@ -31,7 +31,7 @@ read_globals = {
 	"ObjectiveTrackerManager",
 
 	"C_Map",
-	"LibQuestieDB",
+	"GetLibQuestieDB",
 	"Questie",
 
 	"C_NamePlate",

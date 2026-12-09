@@ -1081,7 +1081,7 @@ function Mock.Harness(opts)
 		debugprofilestop = function()
 			return Mock.clock
 		end,
-		-- The addon metadata QuestieDB's contract and flavour checks read, and the TOC fields the addon itself reads.
+		-- The addon metadata QuestieDB's flavour check reads, and the TOC fields the addon itself reads.
 		C_AddOns = {
 			GetAddOnMetadata = function(name, key)
 				if name == "QuestieDB" and key == "X-Flavor" then
@@ -1137,6 +1137,11 @@ function Mock.Harness(opts)
 		},
 	}, { __index = _G })
 	env._G = env
+	-- QuestieDB's way into its library: a spec sets env.LibQuestieDB to the library the contract hands out.
+	env.GetLibQuestieDB = function(contract, addonName)
+		assert(contract == 6 and addonName == "FieldGuideForever", "the contract and addon name are asked for")
+		return env.LibQuestieDB
+	end
 	if opts.combatLog then
 		env.CombatLogGetCurrentEventInfo = function()
 			if Mock.combatLog then

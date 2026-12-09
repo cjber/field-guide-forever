@@ -1,10 +1,10 @@
 ---@meta
 
--- The parts of QuestieDB (the LibQuestieDB global, contract 2, github.com/Questie/QuestieDB) and Questie
+-- The parts of QuestieDB (GetLibQuestieDB, contract 6, github.com/Questie/QuestieDB) and Questie
 -- (github.com/Questie/Questie) that Integrations/QuestieDB.lua reads. Both are optional dependencies,
 -- so every read checks the type at runtime first.
 
--- An entity reader: LibQuestieDB.Npc.
+-- An entity reader: the library's Npc.
 ---@class FGQuestieEntity
 ---@field GetAllIds fun(): integer[]
 ---@field GetAll fun(id: integer, keys: string[]): table? the fields in `keys` order; nil for an unknown ID
@@ -16,10 +16,12 @@
 ---@class FGLibQuestieDB
 ---@field Npc FGQuestieEntity
 ---@field Support FGQuestieSupport
----@field RequireContract fun(required: integer): boolean, string?
 
----@type FGLibQuestieDB?
-LibQuestieDB = nil
+---@param contract integer
+---@param addonName string
+---@return FGLibQuestieDB? library nil when QuestieDB refuses the contract
+---@return string? message
+function GetLibQuestieDB(contract, addonName) end
 
 ---@class FGQuestieAPI
 ---@field RegisterOnReady fun(callback: fun())

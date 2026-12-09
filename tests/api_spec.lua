@@ -40,9 +40,6 @@ local npcFixture = {
 	},
 }
 harness.env.LibQuestieDB = {
-	RequireContract = function()
-		return true
-	end,
 	Npc = {
 		GetAllIds = function()
 			return { 1001, 1003, 1019 }
@@ -387,9 +384,6 @@ assert(ns.List.scroll:GetVerticalScroll() == 0, "an empty list returns scrolling
 -- cannot hide them.
 local subscribed = Mock.Harness()
 subscribed.env.LibQuestieDB = {
-	RequireContract = function()
-		return true
-	end,
 	Npc = {
 		GetAllIds = function()
 			return { 1001, 1003, 1019 }

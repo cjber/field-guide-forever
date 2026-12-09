@@ -29,9 +29,6 @@ local harness = Mock.Harness()
 assert(harness.env.ObjectiveTrackerFrame:IsCollapsed() == false, "the native tracker starts expanded")
 local ns = harness.ns
 harness.env.LibQuestieDB = {
-	RequireContract = function()
-		return true
-	end,
 	Npc = {
 		GetAllIds = function()
 			return { 1001, 1003 }
