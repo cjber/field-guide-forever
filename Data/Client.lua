@@ -1,16 +1,16 @@
 ---@type string, FGNamespace
 local _, ns = ...
 
--- Generated from wago.tools Forever build 1.60.1.71309; do not edit.
+-- Generated from wago.tools Forever build 1.60.1.71346; do not edit.
 -- AreaTable: 1404 rows; sha256 9aac5960ef4b8f3c01d9f46f399628ce7bb633ff865709d59fb59d9ce4cb43df
--- Map: 78 rows; sha256 a4fa6474f5bba3dc815f0e78943b3a907840b8f44bba605d4ff0680048994908
+-- Map: 80 rows; sha256 0f5440c01cdf570db47fe63852c689bf1096c89735b3777cb22eedf4057c72ce
 -- CreatureFamily: 27 rows; sha256 7ba620ec805373038287cce591422996d963b85868c2e1f41a4b89d4e0713a6c
--- CreatureDisplayInfo: 14228 rows; sha256 fa27138b8bd9bf7a7c699c7e1dfa9967a2942c731534b16fe881265ec8413730
+-- CreatureDisplayInfo: 14229 rows; sha256 f02aac9dd4e6f0d770677c3037ce4118b01f8496b58afd80c43939bab3d30131
 -- UiMapXMapArt: 60 rows; sha256 81092d619701f0b31a3537129ec5667b38630b5291e211034971a1dde05678dc
 -- WorldMapOverlay: 1081 rows; sha256 d8c884864504ab54d7dc1e048fd4e49e41177bee5cce3d43d8ee3c339e284d85
 -- WorldMapOverlayTile: 1739 rows; sha256 31d8b8c4cae7a1afd312f13a74ba75a461042e00b6e69e2b63809ce9809df02f
 ns.ClientData =
-	{ build = "1.60.1.71309", continents = {}, zones = {}, maps = {}, families = {}, portraits = {}, mapOverlays = {} }
+	{ build = "1.60.1.71346", continents = {}, zones = {}, maps = {}, families = {}, portraits = {}, mapOverlays = {} }
 ns.ClientData.continents[0] = "Eastern Kingdoms"
 ns.ClientData.continents[1] = "Kalimdor"
 ns.ClientData.zones[1] = { name = "Dun Morogh", continent = 0 }
@@ -1479,6 +1479,7 @@ ns.ClientData.maps[2959] = { name = "City of Dalaran", instanceType = 1 }
 ns.ClientData.maps[2970] = { name = "The Drowned City", instanceType = 1 }
 ns.ClientData.maps[2974] = { name = "Blackmaw Hold", instanceType = 1 }
 ns.ClientData.maps[2980] = { name = "Dalaran City", instanceType = 0 }
+ns.ClientData.maps[2981] = { name = "Hyjal Summit", instanceType = 2 }
 ns.ClientData.maps[2991] = { name = "Zephras Isle", instanceType = 0 }
 ns.ClientData.maps[2994] = { name = "Alcaz Prison", instanceType = 1 }
 ns.ClientData.maps[2995] = { name = "Hyjal Crater", instanceType = 0 }
@@ -1490,6 +1491,7 @@ ns.ClientData.maps[3001] = { name = "The Shaper's Terrace", instanceType = 1 }
 ns.ClientData.maps[3005] = { name = "Battle for Gilneas", instanceType = 3 }
 ns.ClientData.maps[3021] = { name = "Eastern Kingdoms Preserved", instanceType = 0 }
 ns.ClientData.maps[3039] = { name = "Krol'dok Stronghold", instanceType = 1 }
+ns.ClientData.maps[3052] = { name = "The Barrow Deeps", instanceType = 2 }
 ns.ClientData.maps[3065] = { name = "The Hall of Thanes", instanceType = 1 }
 ns.ClientData.maps[3104] = { name = "nothing to see here", instanceType = 0 }
 ns.ClientData.maps[3109] = { name = "Manor Mistmantle", instanceType = 1 }
@@ -14036,7 +14038,7 @@ ns.ClientData.portraits[139940] = 0
 ns.ClientData.portraits[139943] = 0
 ns.ClientData.portraits[139944] = 0
 ns.ClientData.portraits[139967] = 0
-ns.ClientData.portraits[139975] = 0
+ns.ClientData.portraits[139975] = 136100
 ns.ClientData.portraits[139978] = 0
 ns.ClientData.portraits[139979] = 0
 ns.ClientData.portraits[139980] = 0
@@ -14439,7 +14441,7 @@ ns.ClientData.portraits[142773] = 0
 ns.ClientData.portraits[142783] = 0
 ns.ClientData.portraits[142807] = 0
 ns.ClientData.portraits[142809] = 0
-ns.ClientData.portraits[142818] = 0
+ns.ClientData.portraits[142818] = 134249
 ns.ClientData.portraits[142820] = 0
 ns.ClientData.portraits[142821] = 0
 ns.ClientData.portraits[142822] = 0
@@ -15750,6 +15752,7 @@ ns.ClientData.portraits[149299] = 0
 ns.ClientData.portraits[149301] = 0
 ns.ClientData.portraits[149885] = 0
 ns.ClientData.portraits[149973] = 132849
+ns.ClientData.portraits[150173] = 136100
 ns.ClientData.mapOverlays[1411] = {
 	{ 427, 78, 256, 256, { 8073637 } },
 	{ 549, 427, 256, 241, { 8074089 } },
