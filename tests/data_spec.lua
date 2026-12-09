@@ -20,6 +20,8 @@ ns.BuildCatalogue = function()
 		end
 	end
 end
+-- No QuestieDB installed: it defines no GetLibQuestieDB.
+harness.env.GetLibQuestieDB = nil
 ns.QuestieDB.Start(function()
 	error("missing QuestieDB cannot become ready")
 end)
@@ -72,9 +74,6 @@ local fixture = {
 	},
 }
 harness.env.LibQuestieDB = {
-	RequireContract = function()
-		return true
-	end,
 	Npc = {
 		GetAllIds = function()
 			return { 50003, 50002, 50001 }

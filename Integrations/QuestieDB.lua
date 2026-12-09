@@ -1,5 +1,5 @@
 ---@type string, FGNamespace
-local _, ns = ...
+local addonName, ns = ...
 
 if ns.broken then
 	return
@@ -15,8 +15,8 @@ local status = "missing"
 local WAIT = 60
 -- The addon whose metadata the contract and flavour checks read.
 local ADDON = "QuestieDB"
--- The contract this file was written against. QuestieDB checks a range, so a newer additive release keeps working.
-local CONTRACT = 2
+-- The contract this file was written against, asked of QuestieDB by name through GetLibQuestieDB.
+local CONTRACT = 6
 -- A build is sliced across frames: reading every NPC with all seven fields in one frame stalls it. A few frames a
 -- second for a couple of seconds is the smaller cost.
 local SLICE_MS = 2
@@ -41,18 +41,29 @@ function DB.State()
 	return status
 end
 
--- QuestieDB as this file reads it: on a contract this file understands and carrying the Forever rows. A version
--- outside the range, or another flavour, has a different shape, so its state is unsupported rather than read.
+local library, refused
+
+-- The QuestieDB library, asked for on first use and then kept: QuestieDB is an optional dependency, so it is loaded
+-- by then. A refusal is kept too, so QuestieDB is not asked, and the player not told, twice. A QuestieDB from before
+-- GetLibQuestieDB is read through its global. nil when QuestieDB is absent or refused the contract, and QuestieDB
+-- itself tells the player about a refusal.
+---@return FGLibQuestieDB?
+local function Library()
+	if not (library or refused) then
+		if GetLibQuestieDB then
+			library = GetLibQuestieDB(CONTRACT, addonName)
+			refused = library == nil
+		else
+			library = rawget(_G, "LibQuestieDB")
+		end
+	end
+	return type(library) == "table" and library or nil
+end
+
+-- QuestieDB as this file reads it: carrying the Forever rows. Another flavour has a different shape, so its state is
+-- unsupported rather than read.
 ---@return boolean
 local function Fit()
-	local lib = LibQuestieDB
-	if type(lib) ~= "table" or type(lib.RequireContract) ~= "function" then
-		return false
-	end
-	local called, fits = pcall(lib.RequireContract, CONTRACT)
-	if not (called and fits) then
-		return false
-	end
 	local get = C_AddOns and C_AddOns.GetAddOnMetadata
 	local read, flavour = pcall(get, ADDON, "X-Flavor")
 	return read and flavour == "Forever"
@@ -73,21 +84,12 @@ end
 local cachedAreaSource, cachedOverrideSource, cachedArea, cachedOverride
 
 -- QuestieDB's own ZoneDB tables from AreaTable ID to uiMapID: the base table and its overrides. nil when the lib,
--- contract 2 or ZoneDB is missing. The override table is optional, so a ZoneDB without one returns an empty table.
+-- QuestieDB or ZoneDB is missing. The override table is optional, so a ZoneDB without one returns an empty table.
 ---@return table<integer, integer>? area
 ---@return table<integer, integer>? override
 function DB.AreaMaps()
-	local lib = rawget(_G, "LibQuestieDB")
-	if
-		type(lib) ~= "table"
-		or type(lib.RequireContract) ~= "function"
-		or type(lib.Support) ~= "table"
-		or type(lib.Support.Get) ~= "function"
-	then
-		return nil
-	end
-	local ok, contract = pcall(lib.RequireContract, CONTRACT)
-	if not ok or not contract then
+	local lib = Library()
+	if not lib or type(lib.Support) ~= "table" or type(lib.Support.Get) ~= "function" then
 		return nil
 	end
 	local got, zoneDb = pcall(lib.Support.Get, "ZoneDB")
@@ -145,9 +147,9 @@ end
 ---@param yield fun()
 ---@return boolean
 local function Build(yield)
-	local lib = LibQuestieDB
+	local lib = Library()
 	if
-		type(lib) ~= "table"
+		not lib
 		or type(lib.Npc) ~= "table"
 		or type(lib.Npc.GetAllIds) ~= "function"
 		or type(lib.Npc.GetAll) ~= "function"
@@ -330,8 +332,8 @@ function DB.Spawns(species)
 		return nil
 	end
 	if species.spawns == nil then
-		local lib = LibQuestieDB
-		if type(lib) ~= "table" or type(lib.Npc) ~= "table" then
+		local lib = Library()
+		if not lib or type(lib.Npc) ~= "table" then
 			return nil
 		end
 		local spawns
@@ -384,8 +386,8 @@ function DB.Start(onReady)
 		end
 		step()
 	end
-	if type(LibQuestieDB) ~= "table" then
-		State("missing")
+	if not Library() then
+		State(refused and "unsupported" or "missing")
 		return
 	end
 	if not Fit() then

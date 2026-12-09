@@ -44,9 +44,6 @@ local function StartAddon(npcCount)
 	end
 	local reads = 0
 	env.LibQuestieDB = {
-		RequireContract = function()
-			return true
-		end,
 		Npc = {
 			GetAllIds = function()
 				return ids

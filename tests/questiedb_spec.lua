@@ -91,9 +91,6 @@ end
 -- The catalogue is read in slices, so no frame carries the whole database.
 local sliced = Harness()
 sliced.env.LibQuestieDB = {
-	RequireContract = function()
-		return true
-	end,
 	Npc = Npc({ 50003, 50002, 50001 }),
 }
 reads = 0
@@ -119,6 +116,7 @@ assert(reads == 3 and sliced.ns.SpeciesById[50001], "the whole catalogue is buil
 -- QuestieDB's NpcDB global is its entity reader, not a table of raw rows: it can never be the catalogue's source,
 -- and reading it as one used to claim an empty catalogue was ready.
 local stray = Harness()
+stray.env.GetLibQuestieDB = nil
 stray.env.QuestieDB = { NpcDB = { GetAll = function() end, meta = {} } }
 local strayReady = 0
 stray.ns.QuestieDB.Start(function()
@@ -133,9 +131,6 @@ assert(strayReady == 0 and next(stray.ns.SpeciesById or {}) == nil, "no catalogu
 -- Nor is a raw row a fallback when the public reader has no answer for an id.
 local mixed = Harness()
 mixed.env.LibQuestieDB = {
-	RequireContract = function()
-		return true
-	end,
 	Npc = {
 		GetAllIds = function()
 			return { 50001 }
@@ -155,9 +150,6 @@ assert(mixed.ns.SpeciesById[50001] == nil, "raw NpcDB rows are never a fallback"
 -- QuestieDB's ZoneDB override table is optional when no area needs remapping.
 local optional = Harness()
 optional.env.LibQuestieDB = {
-	RequireContract = function()
-		return true
-	end,
 	Support = {
 		Get = function()
 			return { private = { areaIdToUiMapId = "return {[17]=100}" } }
@@ -169,9 +161,12 @@ assert(area and area[17] == 100, "the base area map is read")
 assert(type(override) == "table" and next(override) == nil, "a ZoneDB without overrides is an empty override table")
 
 -- Only a QuestieDB this file was written for is read: on the contract's range and carrying the Forever rows.
-local function Settle(lib, flavour)
+local function Settle(lib, flavour, getLib)
 	local harness = Harness()
 	harness.env.LibQuestieDB = lib
+	if getLib then
+		harness.env.GetLibQuestieDB = getLib
+	end
 	if flavour then
 		harness.env.C_AddOns.GetAddOnMetadata = function()
 			return flavour
@@ -187,28 +182,34 @@ local function Settle(lib, flavour)
 	return harness.ns.QuestieDB.State(), readyCount
 end
 
-local state = Settle({ Npc = Npc({ 50001 }) })
-assert(state == "unsupported", "a QuestieDB without its contract check is not read")
+local state = Settle({ Npc = Npc({ 50001 }) }, nil, function()
+	return nil, "QuestieDB does not support contract 6"
+end)
+assert(state == "unsupported", "a refused contract is reported as unsupported without an error")
 state = Settle({
-	RequireContract = function()
-		return false
-	end,
-	Npc = Npc({ 50001 }),
-})
-assert(state == "unsupported", "a QuestieDB outside the contract range is not read")
-state = Settle({
-	RequireContract = function()
-		return true
-	end,
 	Npc = Npc({ 50001 }),
 }, "Camelot")
 assert(state == "unsupported", "a QuestieDB for another flavour is not read")
 local ok, readyCount = Settle({
-	RequireContract = function()
-		return true
-	end,
 	Npc = Npc({ 50001 }),
 })
 assert(ok == "ok" and readyCount == 1, "the Forever contract is read")
+-- A QuestieDB from before GetLibQuestieDB is read through its global.
+do
+	local harness = Harness()
+	harness.env.GetLibQuestieDB = nil
+	harness.env.LibQuestieDB = { Npc = Npc({ 50001 }) }
+	harness.ns.QuestieDB.Start(function() end)
+	while #Mock.timers > 0 do
+		harness:RunTimers()
+	end
+	assert(harness.ns.QuestieDB.State() == "ok", "the old-global fallback builds the catalogue")
+end
+do
+	local harness = Harness()
+	harness.env.GetLibQuestieDB = nil
+	harness.ns.QuestieDB.Start(function() end)
+	assert(harness.ns.QuestieDB.State() == "missing", "no QuestieDB at all is missing, not an error")
+end
 
 print("questiedb: ok")
