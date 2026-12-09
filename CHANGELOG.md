@@ -9,6 +9,10 @@ All notable changes to Field Guide Forever are documented here. The format is ba
 
 - Ships with the same shared code as your other Forever addons, so they keep working together.
 
+### Changed
+
+- Field Guide asks QuestieDB for its library by contract and name, so it keeps working through QuestieDB's coming API changes.
+
 ## [0.8.37] - 2026-12-06
 
 ### Fixed
