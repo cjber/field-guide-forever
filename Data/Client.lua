@@ -1,16 +1,16 @@
 ---@type string, FGNamespace
 local _, ns = ...
 
--- Generated from wago.tools Forever build 1.60.1.71346; do not edit.
--- AreaTable: 1404 rows; sha256 9aac5960ef4b8f3c01d9f46f399628ce7bb633ff865709d59fb59d9ce4cb43df
--- Map: 80 rows; sha256 0f5440c01cdf570db47fe63852c689bf1096c89735b3777cb22eedf4057c72ce
+-- Generated from wago.tools Forever build 1.60.1.71427; do not edit.
+-- AreaTable: 1421 rows; sha256 a27b4d7e8fecd42b8841ab57738fc503417fb8fceeb8015be78755540de060bf
+-- Map: 81 rows; sha256 14e0242a04796b5639a7f0a580974cb88ab700ac0d389b0c9184a9d7bbd8223c
 -- CreatureFamily: 27 rows; sha256 7ba620ec805373038287cce591422996d963b85868c2e1f41a4b89d4e0713a6c
--- CreatureDisplayInfo: 14229 rows; sha256 f02aac9dd4e6f0d770677c3037ce4118b01f8496b58afd80c43939bab3d30131
+-- CreatureDisplayInfo: 14237 rows; sha256 f3d6be2f9a74ec800478ab3948f28b097777a2c464a94a0ea4b3ca5a5f2270ed
 -- UiMapXMapArt: 60 rows; sha256 81092d619701f0b31a3537129ec5667b38630b5291e211034971a1dde05678dc
 -- WorldMapOverlay: 1081 rows; sha256 d8c884864504ab54d7dc1e048fd4e49e41177bee5cce3d43d8ee3c339e284d85
 -- WorldMapOverlayTile: 1739 rows; sha256 31d8b8c4cae7a1afd312f13a74ba75a461042e00b6e69e2b63809ce9809df02f
 ns.ClientData =
-	{ build = "1.60.1.71346", continents = {}, zones = {}, maps = {}, families = {}, portraits = {}, mapOverlays = {} }
+	{ build = "1.60.1.71427", continents = {}, zones = {}, maps = {}, families = {}, portraits = {}, mapOverlays = {} }
 ns.ClientData.continents[0] = "Eastern Kingdoms"
 ns.ClientData.continents[1] = "Kalimdor"
 ns.ClientData.zones[1] = { name = "Dun Morogh", continent = 0 }
@@ -1254,8 +1254,11 @@ ns.ClientData.zones[16559] = { name = "Fel Grove", continent = 2959 }
 ns.ClientData.zones[16560] = { name = "City of Dalaran", continent = 2959 }
 ns.ClientData.zones[16562] = { name = "Hillsbrad Foothills", continent = 2959 }
 ns.ClientData.zones[16577] = { name = "Thalassian Vanguard Camp", continent = 1 }
+ns.ClientData.zones[16587] = { name = "Southern Peaks", continent = 2981 }
+ns.ClientData.zones[16590] = { name = "Verdant Labyrinth", continent = 2981 }
 ns.ClientData.zones[16591] = { name = "Riverglades", continent = 0 }
 ns.ClientData.zones[16593] = { name = "Zephras Isle", continent = 2991 }
+ns.ClientData.zones[16597] = { name = "Hyjal Summit", continent = 2981 }
 ns.ClientData.zones[16602] = { name = "Bandarion Keep", continent = 0 }
 ns.ClientData.zones[16603] = { name = "Warsong Gulch", continent = 2996 }
 ns.ClientData.zones[16604] = { name = "Silverwing Hold", continent = 2996 }
@@ -1341,6 +1344,7 @@ ns.ClientData.zones[16763] = { name = "Tempest's Reach", continent = 0 }
 ns.ClientData.zones[16764] = { name = "The Blackwald", continent = 0 }
 ns.ClientData.zones[16765] = { name = "Hayward Fishery", continent = 0 }
 ns.ClientData.zones[16772] = { name = "Unused", continent = 0 }
+ns.ClientData.zones[16805] = { name = "The Undergrove", continent = 2981 }
 ns.ClientData.zones[16820] = { name = "The Forbidding Sea", continent = 0 }
 ns.ClientData.zones[16833] = { name = "Ruins of Ban'aethal", continent = 2991 }
 ns.ClientData.zones[16842] = { name = "Krol'dok Stronghold", continent = 3039 }
@@ -1350,6 +1354,8 @@ ns.ClientData.zones[16853] = { name = "Tainted Foothills", continent = 1 }
 ns.ClientData.zones[16866] = { name = "Dae'gun", continent = 1 }
 ns.ClientData.zones[16867] = { name = "Shrine of Aviana", continent = 1 }
 ns.ClientData.zones[16868] = { name = "Mourning's Rest", continent = 1 }
+ns.ClientData.zones[16870] = { name = "Archimonde's Fall", continent = 3049 }
+ns.ClientData.zones[16871] = { name = "The Barrow Deeps", continent = 3052 }
 ns.ClientData.zones[16876] = { name = "Whelgar's Excavation Site", continent = 0 }
 ns.ClientData.zones[16877] = { name = "Lost Marsh", continent = 2998 }
 ns.ClientData.zones[16878] = { name = "Stalker's Thicket", continent = 2998 }
@@ -1388,6 +1394,17 @@ ns.ClientData.zones[17065] = { name = "Gilneas", continent = 0 }
 ns.ClientData.zones[17066] = { name = "Shark-Infested Waters", continent = 0 }
 ns.ClientData.zones[17144] = { name = "Malorne's Retreat", continent = 1 }
 ns.ClientData.zones[17145] = { name = "Cradle of Tranquility", continent = 1 }
+ns.ClientData.zones[17179] = { name = "Shimmering Cavern", continent = 3052 }
+ns.ClientData.zones[17180] = { name = "The Barrow Deeps", continent = 3052 }
+ns.ClientData.zones[17181] = { name = "Vor'danar Prison", continent = 3052 }
+ns.ClientData.zones[17182] = { name = "Vault of Chains", continent = 3052 }
+ns.ClientData.zones[17183] = { name = "Blackmaw Den", continent = 3052 }
+ns.ClientData.zones[17184] = { name = "Seat of the Raven", continent = 3052 }
+ns.ClientData.zones[17185] = { name = "Fungi Forest", continent = 3052 }
+ns.ClientData.zones[17186] = { name = "Lucent Grotto", continent = 3052 }
+ns.ClientData.zones[17187] = { name = "Silken Hollow", continent = 3052 }
+ns.ClientData.zones[17188] = { name = "Lair of the Seer", continent = 3052 }
+ns.ClientData.zones[17189] = { name = "The Shadow Expanse", continent = 3052 }
 ns.ClientData.zones[17191] = { name = "Manor Mistmantle", continent = 3109 }
 ns.ClientData.zones[17203] = { name = "Stormwind Harbor", continent = 0 }
 ns.ClientData.zones[17221] = { name = "Skywall", continent = 2991 }
@@ -1491,6 +1508,7 @@ ns.ClientData.maps[3001] = { name = "The Shaper's Terrace", instanceType = 1 }
 ns.ClientData.maps[3005] = { name = "Battle for Gilneas", instanceType = 3 }
 ns.ClientData.maps[3021] = { name = "Eastern Kingdoms Preserved", instanceType = 0 }
 ns.ClientData.maps[3039] = { name = "Krol'dok Stronghold", instanceType = 1 }
+ns.ClientData.maps[3049] = { name = "Archimonde's Fall", instanceType = 1 }
 ns.ClientData.maps[3052] = { name = "The Barrow Deeps", instanceType = 2 }
 ns.ClientData.maps[3065] = { name = "The Hall of Thanes", instanceType = 1 }
 ns.ClientData.maps[3104] = { name = "nothing to see here", instanceType = 0 }
@@ -15662,11 +15680,18 @@ ns.ClientData.portraits[148713] = 0
 ns.ClientData.portraits[148714] = 0
 ns.ClientData.portraits[148716] = 0
 ns.ClientData.portraits[148717] = 0
+ns.ClientData.portraits[148722] = 0
+ns.ClientData.portraits[148723] = 0
+ns.ClientData.portraits[148724] = 0
+ns.ClientData.portraits[148725] = 0
+ns.ClientData.portraits[148726] = 0
+ns.ClientData.portraits[148728] = 0
 ns.ClientData.portraits[148730] = 0
 ns.ClientData.portraits[148732] = 0
 ns.ClientData.portraits[148733] = 0
 ns.ClientData.portraits[148734] = 0
 ns.ClientData.portraits[148735] = 0
+ns.ClientData.portraits[148736] = 0
 ns.ClientData.portraits[148737] = 0
 ns.ClientData.portraits[148738] = 237225
 ns.ClientData.portraits[148739] = 0
@@ -15753,6 +15778,7 @@ ns.ClientData.portraits[149301] = 0
 ns.ClientData.portraits[149885] = 0
 ns.ClientData.portraits[149973] = 132849
 ns.ClientData.portraits[150173] = 136100
+ns.ClientData.portraits[150415] = 0
 ns.ClientData.mapOverlays[1411] = {
 	{ 427, 78, 256, 256, { 8073637 } },
 	{ 549, 427, 256, 241, { 8074089 } },
