@@ -45,6 +45,7 @@ SOURCES = (
     "tools/ui_art.py",
     "tools/mockups.py",
     "tools/rarity.py",
+    "tools/lead.py",
     "media/Icon.tga",
     "media/Rarity/Laurel-Silver.tga",
     "media/Rarity/Laurel-Gold.tga",

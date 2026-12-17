@@ -8,9 +8,9 @@ Field Guide needs [Questie](https://www.curseforge.com/wow/addons/questie) or th
 - Kills are counted from creatures you can see. A creature whose name the game hides while you can see it cannot be counted.
 - When the game hides a creature (in some fights and instances), its rarity cannot be read, so it always shows as bronze.
 
-![Silver, gold and shiny laurels on the target frame, a sheen sweeping the shiny one, and the matching nameplate mark under each](https://raw.githubusercontent.com/cjber/field-guide-forever/main/docs/screenshots/rarity-nameplates.gif)
+![A shiny Rockjaw Trogg on the target frame in a pearl laurel, above its Field Guide page with the shiny coat found](https://raw.githubusercontent.com/cjber/field-guide-forever/main/docs/screenshots/lead.png)
 
-A silver, gold or shiny spawn wears a laurel ornament around its target portrait, from a plain silver ring with one oak sprig to a full gold laurel, and on shiny a pearl laurel with a slow light sweeping across it. Its nameplate gets the same mark to the left of the nameplate. Rare, rare elite, elite and boss targets keep the game's own frame, so they get no laurel.
+A preview of a shiny on the target frame and its journal page; `/fg preview` shows how a shiny looks in game. A silver, gold or shiny spawn wears a laurel ornament around its target portrait, from a plain silver ring with one oak sprig to a full gold laurel, and on shiny a pearl laurel with a slow light sweeping across it. Its nameplate gets the same mark to the left of the nameplate. Rare, rare elite, elite and boss targets keep the game's own frame, so they get no laurel.
 
 ![The Field Guide stepping through creatures, instances and the coat filters in several zones](https://raw.githubusercontent.com/cjber/field-guide-forever/main/docs/screenshots/demo.gif)
 

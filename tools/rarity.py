@@ -8,9 +8,9 @@ badge and buff row, clear of the raid target, classification and buff icons. The
 the client's own colours, and BRONZE is the untouched client frame.
 
 Rare, elite, boss and minus-mob units already get the client's own frame art, so our ornaments are skipped for them
-and the nameplate mark alone reads the coat. The nameplate sheet is an animated GIF that plays the shiny sheen on
-UI/Rarity.lua's own timing. Every pixel that is not the addon's own art or layout comes from the pinned WoW:
-Forever build through wowmock, so what is approved here is what the addon paints.
+and the nameplate mark alone reads the coat. The shiny sheen follows UI/Rarity.lua's own timing. Every pixel that is
+not the addon's own art or layout comes from the pinned WoW: Forever build through wowmock,
+so what is approved here is what the addon paints.
 
     python3 tools/rarity.py
 """
@@ -136,15 +136,12 @@ ORNAMENT_TOP = PORTRAIT_CENTER[1] - 80
 # The 232 by 100 container centres the 192 by 67 frame art, so its centre is (96, 33.5) in frame-art units.
 SHEEN_START_CENTER = (96 - 80, 33.5)
 SHEEN_TRAVEL = 165
-# UI/Rarity.lua's sheen timing in seconds: fade in from START, travel from START, fade out from FADE_OUT, then HOLD.
+# UI/Rarity.lua's sheen timing in seconds: fade in from START, travel from START, fade out from FADE_OUT.
 SHEEN_START = 1.1
 SHEEN_FADE_IN = 0.18
 SHEEN_FADE_OUT = 1.575
 SHEEN_FADE_OUT_DURATION = 0.25
 SHEEN_TRAVEL_DURATION = 0.725
-SHEEN_HOLD = 2.4
-# GIF frame time while the sheen moves; GIF delays are whole hundredths of a second.
-SHEEN_FRAME = 0.04
 
 # NumberFontNormalSmall is the client font object used by target-frame level text.
 FONTS["NumberFontNormalSmall"] = Font(wowmock.ARIALN, 10, wowmock.WHITE, None, True)
@@ -454,44 +451,7 @@ def main():
     still = SHEEN_START + SHEEN_TRAVEL_DURATION / 2
     sheet(ui, icons, "target frames", sheen_at=still).save(OUT / "rarity-target.png")
     sheet(ui, icons, "elite frames", native=True, plates=True).save(OUT / "rarity-elite.png")
-    nameplates_gif(ui, icons)
-    print("wrote 3 rarity sheets")
-
-
-def nameplates_gif(ui, icons):
-    """The nameplate sheet as one loop of the shiny sheen: a hold frame, the sweep at SHEEN_FRAME, then the hold."""
-    sweep_end = SHEEN_FADE_OUT + SHEEN_FADE_OUT_DURATION
-    times = [0.0]
-    t = SHEEN_START
-    while t < sweep_end - SHEEN_FRAME / 2:
-        times.append(t)
-        t = round(t + SHEEN_FRAME, 6)
-    times.append(sweep_end)
-    loop = sweep_end + SHEEN_HOLD
-    durations = [round((b - a) * 1000) for a, b in zip(times, times[1:] + [loop], strict=True)]
-    frames = [sheet(ui, icons, "nameplates", plates=True, sheen_at=t).image.convert("RGB") for t in times]
-    # One palette from the first frame and the sheen mid-sweep, so the static art keeps one colour through the loop.
-    # No dither, which would flicker between frames and defeat GIF compression.
-    palette_source = Image.new("RGB", (frames[0].width, frames[0].height * 2))
-    palette_source.paste(frames[0], (0, 0))
-    palette_source.paste(frames[len(frames) // 2], (0, frames[0].height))
-    # libimagequant keeps the small hues (the teal shiny mark, the laurel's violet) that median cut merges away.
-    # Pillow wheels ship without it, so fall back to median cut rather than failing the render on a stock interpreter.
-    method = Image.Quantize.LIBIMAGEQUANT
-    try:
-        palette = palette_source.quantize(colors=256, method=method)
-    except ValueError:
-        palette = palette_source.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
-    quantised = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
-    quantised[0].save(
-        OUT / "rarity-nameplates.gif",
-        save_all=True,
-        append_images=quantised[1:],
-        duration=durations,
-        loop=0,
-        optimize=False,
-        disposal=1,
-    )
+    print("wrote 2 rarity sheets")
 
 
 if __name__ == "__main__":
