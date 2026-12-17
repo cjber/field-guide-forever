@@ -353,6 +353,11 @@ def load_catalogue():
     return result
 
 
+# The creature tools/lead.py features: Prowler, a hostile level 9-10 Beast with many spawns across Elwynn Forest. Its
+# record always holds a shiny find so the lead can show one.
+LEAD_ID = 118
+
+
 def replay_kills(kills):
     """A saved species entry after these kills (one coat each), counted as Model.Record does: every kill adds one
     sighting (capped at MASTERED_AT), one death and one find of its coat."""
@@ -367,7 +372,7 @@ def replay_kills(kills):
 def progress(species):
     """A plausible saved character, deterministic in the id: mastered, part-way and untouched species."""
     seed = (species["id"] * 2654435761) % 4294967296
-    shiny = 1 if (seed >> 13) % 23 == 0 else 0
+    shiny = 1 if species["id"] == LEAD_ID or (seed >> 13) % 23 == 0 else 0
     # A shiny is found on a recorded kill, so it always comes with at least one sighting.
     count = max((seed >> 7) % 11, shiny)
     silver = (seed >> 5) % 3 if count > 3 else 0

@@ -21,11 +21,9 @@ GAP = 6
 
 
 def shiny_species():
-    """The shiny find with the longest history, so its page has bronze finds beside the shiny."""
+    """The catalogue and the lead creature, chosen by its id."""
     zones = mockups.load_catalogue()
-    pairs = [(zone, species) for zone in zones for species in zone["species"]]
-    shinies = [(zone, species) for zone, species in pairs if mockups.progress(species)["shiny"]]
-    zone, species = max(shinies, key=lambda pair: mockups.progress(pair[1])["count"])
+    zone, species = next((z, s) for z in zones for s in z["species"] if s["id"] == mockups.LEAD_ID)
     return zones, zone, species
 
 
