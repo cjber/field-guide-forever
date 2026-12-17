@@ -20,7 +20,7 @@ Field Guide Forever gives every creature in WoW: Forever a coat. Most are bronze
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/field-guide-forever/main/docs/screenshots/rarity-nameplates.gif" width="640" alt="Silver, gold and shiny laurels on the target frame, a sheen sweeping the shiny one, and the matching nameplate mark under each"></p>
 
-A silver, gold or shiny spawn wears a laurel ornament around its target portrait, from a single silver sprig to a full gold laurel, and on shiny a pearl laurel with a light sweeping across it. Its nameplate gets the same mark beyond the client's own left badge and buff row. Every player sees the same coat on the same spawn, so a gold in your group is gold for everyone.
+A silver, gold or shiny spawn wears a laurel around its target portrait, from a single silver sprig to a full gold laurel, and shiny gets a pearl laurel with a light sweeping across it. Its nameplate gets the same mark. Every player sees the same coat on the same spawn, so a gold in your group is gold for everyone.
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/field-guide-forever/main/docs/screenshots/demo.gif" width="640" alt="The Field Guide stepping through creatures, instances and the coat filters in several zones"></p>
 
@@ -28,7 +28,7 @@ Every catalogued zone has its own page of creatures, with your kills and researc
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/field-guide-forever/main/docs/screenshots/field-guide.png" width="640" alt="The Field Guide on Badlands, with the creature list on the left and Siege Golem's entry on the right"></p>
 
-Pick a creature to see its level, zone and how far you are towards Mastered. The bar at the bottom is the zone's completion.
+Pick a creature to see its level, zone and progress towards Mastered. The bar at the bottom is the zone's completion.
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/field-guide-forever/main/docs/screenshots/variants.png" width="640" alt="The Creatures page filtered to Silver found, with Irradiated Invader selected and its bronze, silver, gold and shiny slots"></p>
 
@@ -44,14 +44,14 @@ Your first silver, gold or shiny of a species, a species reaching Mastered and a
 
 ## Features
 
-- **Rarity marks**: a silver, gold or shiny spawn wears a laurel ornament around its portrait that grows from a plain silver ring with one oak sprig to the gold laurel, and shiny wears the same laurel in pearl with a slow light sweeping across it. Silver and shiny also keep the game's rare silver frame. Its nameplate gets the same quality mark beyond the client's own left badge and buff row. Health bars, names and the client's own rare, elite and boss art keep their colours. Bronze creatures look exactly as they always did, and `/fg preview` cycles the three higher coats for this session.
-- **Journal**: creatures across outdoor zones, dungeons and raids, with their level, rank and zone, read from QuestieDB as it updates. It opens on Discovered, so a new character starts with what they have actually met. Search by name, filter by status or coat, and switch between the Creatures and Instances tabs.
+- **Rarity marks**: a silver, gold or shiny spawn wears a laurel around its portrait and the same mark on its nameplate. Health bars, names and the client's own rare, elite and boss art keep their colours, and bronze creatures look as they always did. `/fg preview` cycles the three higher coats for this session.
+- **Journal**: creatures across outdoor zones, dungeons and raids, with level, rank and zone read from QuestieDB. It opens on Discovered, so a new character starts with what they have met. Search by name, filter by status or coat.
 - **Research ranks**: kills move a species through Discovered (1), Observed (3), Studied (6) and Mastered (10). The kill count keeps going after that.
-- **Zone completion**: the share of a zone's species you have recorded. It counts recorded species, not mastered ones, so the bar moves with every new creature.
-- **The coat ladder**: every spawn is bronze, silver (1 in 25), gold (1 in 100) or shiny (1 in 1000), fixed for that spawn. Every player sees the same coat on the same spawn, and the journal keeps how many of each you have found.
-- **Records**: first sighting, first kill and best coat for each creature, kept per character, and a sighting log for the current session.
+- **Zone completion**: the share of a zone's species you have recorded.
+- **The coat ladder**: every spawn is bronze, silver (1 in 25), gold (1 in 100) or shiny (1 in 1000), fixed for that spawn and the same for every player. The journal counts how many of each you have found.
+- **Records**: first sighting, first kill and best coat for each creature, per character.
 - **Track Species**: put the species you are working on in the Forever tracker column every Forever addon shares, with its zone, sightings toward Mastered and kills.
-- **Discoveries**: a first kill is announced at the top of the screen and tagged New in the journal. Silver, gold, shiny, mastery and zone milestones get the game's achievement toast; click one to open the journal there. Both can be turned off in the options.
+- **Discoveries**: a first kill is announced at the top of the screen and tagged New in the journal. Coat, mastery and zone milestones get the game's achievement toast. Both can be turned off.
 - **Instances**: bosses the game reports when an encounter ends, with first clears, attempts and kills by difficulty. It is a personal record.
 
 ## Install
@@ -75,8 +75,7 @@ Type `/fg` or press Shift-F, which can be rebound in Key Bindings > AddOns. Opti
 Field Guide counts the kills it can see: a creature you have
 targeted, or whose nameplate is showing, dies and nobody outside your group tagged it first. A rare also counts when
 its map marker, seen alive, turns dead while it is on your minimap. Each death counts once, however many of these
-report it. A creature that dies with no nameplate showing and not targeted, or whose name the client hides from
-addons, is not counted. Turn on enemy nameplates (`V`) to catch everything you fight.
+report it.
 
 ## Research ranks
 
