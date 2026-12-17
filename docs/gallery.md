@@ -44,9 +44,9 @@ Every scene `tools/mockups.py` renders. Written by that script; do not edit by h
 
 ![Sighting records](screenshots/sighting-log.png)
 
-![Target frame rarity](screenshots/rarity-target.png)
+![Shiny target frame and its journal page](screenshots/lead.png)
 
-![Nameplate rarity](screenshots/rarity-nameplates.gif)
+![Target frame rarity](screenshots/rarity-target.png)
 
 ![Elite rarity chrome](screenshots/rarity-elite.png)
 
