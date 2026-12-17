@@ -18,7 +18,7 @@ Field Guide Forever gives every creature in WoW: Forever a coat. Most are bronze
 - The game no longer lets addons read the combat log, so kills are worked out from what you can see. A creature whose name the game hides from addons while you can see it cannot be counted.
 - When the game hides a creature from addons (in some fights and instances), its rarity cannot be read, so it always shows as bronze.
 
-<p align="center"><img src="https://raw.githubusercontent.com/cjber/field-guide-forever/main/docs/screenshots/lead.png" width="560" alt="A shiny Rockjaw Trogg on the target frame in a pearl laurel with a light sweeping across it, above its Field Guide page with the Variants row showing the shiny coat found"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/field-guide-forever/main/docs/screenshots/lead.png" width="560" alt="A shiny Watcher Biggs on the target frame in a pearl laurel with a light sweeping across it, above its Field Guide page with the Variants row showing the shiny coat found"></p>
 
 A generated preview of a shiny on the target frame and its journal page; `/fg preview` shows how a shiny looks in game. A silver, gold or shiny spawn wears a laurel ornament around its target portrait, from a single silver sprig to a full gold laurel, and on shiny a pearl laurel with a light sweeping across it. Its nameplate gets the same mark beyond the client's own left badge and buff row. Every player sees the same coat on the same spawn, so a gold in your group is gold for everyone.
 

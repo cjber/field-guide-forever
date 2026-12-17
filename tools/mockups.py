@@ -353,20 +353,29 @@ def load_catalogue():
     return result
 
 
+def replay_kills(kills):
+    """A saved species entry after these kills (one coat each), counted as Model.Record does: every kill adds one
+    sighting (capped at MASTERED_AT), one death and one find of its coat."""
+    entry = {"count": 0, "kills": 0, "bronze": 0, "silver": 0, "gold": 0, "shiny": 0}
+    for tier in kills:
+        entry["count"] = min(entry["count"] + 1, MASTERED_AT)
+        entry["kills"] += 1
+        entry[tier] += 1
+    return entry
+
+
 def progress(species):
     """A plausible saved character, deterministic in the id: mastered, part-way and untouched species."""
     seed = (species["id"] * 2654435761) % 4294967296
     shiny = 1 if (seed >> 13) % 23 == 0 else 0
     # A shiny is found on a recorded kill, so it always comes with at least one sighting.
     count = max((seed >> 7) % 11, shiny)
-    return {
-        "count": count,
-        "kills": count + (seed >> 17) % 23,
-        "bronze": count,
-        "silver": (seed >> 5) % 3 if count > 3 else 0,
-        "gold": 1 if count > 6 and (seed >> 9) % 3 == 0 else 0,
-        "shiny": shiny,
-    }
+    silver = (seed >> 5) % 3 if count > 3 else 0
+    gold = 1 if count > 6 and (seed >> 9) % 3 == 0 else 0
+    # Kills past Mastered keep adding deaths; below it every kill is a sighting.
+    kills = count + (seed >> 17) % 23 if count == MASTERED_AT else count
+    standouts = ["silver"] * silver + ["gold"] * gold + ["shiny"] * shiny
+    return replay_kills(standouts + ["bronze"] * (kills - len(standouts)))
 
 
 def best_tier(state):
