@@ -1,16 +1,16 @@
 ---@type string, FGNamespace
 local _, ns = ...
 
--- Generated from wago.tools Forever build 1.60.1.71427; do not edit.
+-- Generated from wago.tools Forever build 1.60.1.71542; do not edit.
 -- AreaTable: 1421 rows; sha256 a27b4d7e8fecd42b8841ab57738fc503417fb8fceeb8015be78755540de060bf
--- Map: 81 rows; sha256 14e0242a04796b5639a7f0a580974cb88ab700ac0d389b0c9184a9d7bbd8223c
+-- Map: 81 rows; sha256 ad019a2827a030f5c9774a8557d2c2a69f37ad6d3182e18df417cf18b6725887
 -- CreatureFamily: 27 rows; sha256 7ba620ec805373038287cce591422996d963b85868c2e1f41a4b89d4e0713a6c
 -- CreatureDisplayInfo: 14237 rows; sha256 f3d6be2f9a74ec800478ab3948f28b097777a2c464a94a0ea4b3ca5a5f2270ed
 -- UiMapXMapArt: 60 rows; sha256 81092d619701f0b31a3537129ec5667b38630b5291e211034971a1dde05678dc
 -- WorldMapOverlay: 1081 rows; sha256 d8c884864504ab54d7dc1e048fd4e49e41177bee5cce3d43d8ee3c339e284d85
 -- WorldMapOverlayTile: 1739 rows; sha256 31d8b8c4cae7a1afd312f13a74ba75a461042e00b6e69e2b63809ce9809df02f
 ns.ClientData =
-	{ build = "1.60.1.71427", continents = {}, zones = {}, maps = {}, families = {}, portraits = {}, mapOverlays = {} }
+	{ build = "1.60.1.71542", continents = {}, zones = {}, maps = {}, families = {}, portraits = {}, mapOverlays = {} }
 ns.ClientData.continents[0] = "Eastern Kingdoms"
 ns.ClientData.continents[1] = "Kalimdor"
 ns.ClientData.zones[1] = { name = "Dun Morogh", continent = 0 }
