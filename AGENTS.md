@@ -51,8 +51,7 @@ re-render; never fix only a PNG. Every user-facing feature has a scene listed in
 
 ## Core flows
 
-The flows players rely on, each walked by a scenario that must stay green (WFA-41). A change to
-how one behaves ships as a CurseForge beta first.
+The flows players rely on; WFA-41 says how a change to one ships.
 
 - `/fg` opens the journal, a killed creature is listed, and picking it reads its research rank and tracks it: `tests/sim/journal_scenario.lua`
 - The journal's close button closes it without tainting the gamepad interface: `tests/sim/close_button_scenario.lua`
