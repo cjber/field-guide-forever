@@ -223,7 +223,7 @@
     },
     {
       "source": "UI/Instances.lua",
-      "sha256": "7805d88365e5aefa766128ea59e6fd7b0c3adedbb24100ab8f0cc30e74240ee9",
+      "sha256": "bfea62ac7e3129818a17e2bc7328626eb220f3fcc4206277f872b88a2a8eb5f8",
       "review": "Read CreateInstanceRow, CreateBossRow, Create, Group, Subtitle, Draw, Refresh and Breadcrumb and its Window callers. Explicit Art.Text fonts survive later text, colour and visibility updates; Header uses GameFontNormalLarge. Unknown instance can reach both row.Name and Instances.name. Bind static phrases and format wording only, excluding inserted instance and boss names, client levels, dates, encounter records and tooltips. Breadcrumb font is owned by Window and is excluded here.",
       "bindings": [
         {

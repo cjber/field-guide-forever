@@ -60,6 +60,7 @@ class MockSpecies(TypedDict):
     max: int
     rare: bool
     boss: bool
+    rank: NotRequired[int]
     zone: NotRequired[str]
     spawns: NotRequired[dict[int, list[tuple[float, float]]]]
 
