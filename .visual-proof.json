@@ -1,23 +1,23 @@
 {
-  "input_digest": "139cf63cfafd760899469a85007e4098bd0ca3d3f6dbe26521ea6626cdaef77b",
-  "runtime_sha256": "139cf63cfafd760899469a85007e4098bd0ca3d3f6dbe26521ea6626cdaef77b",
-  "candidate": "6eafaf1073011028d9e0e0546e3a4a512cc6564e524f0f799a51bea526099f4d",
+  "input_digest": "cab31e50151a28413f9c774b15c6a61d08f42729f891f393097fd85c117d9e21",
+  "runtime_sha256": "cab31e50151a28413f9c774b15c6a61d08f42729f891f393097fd85c117d9e21",
+  "candidate": "6a42e2bc0d0b2541fc4bf77cb0dac2ccfbde2588dd82fcd856b7db9b439d3ca9",
   "client_build": "1.60.1.71542 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "932400388364e876f3f460db75b857e9e0020242",
+  "source_commit": "bb5581a382af91e61d87cb55854b123bce310937",
   "flows": [
     {
-      "name": "window",
+      "name": "instances",
       "steps": [
-        "/fieldguide"
+        "sha256:7c3dec6d5bd5906f29abc8ebc07f5f8d7b57badd38b26c1882e601edf6b4873a fg-aq.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/c8d6edb7db2757c207591f5bec7a9fc5/raw/f23e8c4c656529c81bdb584f3d37eb7471308269/1-window.png",
-      "sha256": "872ea5cc5933b272d4718749a61c7a61ed376ebc2dae4f335fe1f77aa414be1a"
+      "url": "https://gist.githubusercontent.com/cjber/d57c8500d043842b82a7e11c3edbd19c/raw/8b5341a88a6be43a142cc0dc8e68ec463da627db/1-instances.png",
+      "sha256": "e441a65d186f310d4510901b3ed9484fc1150f89d867753776dda76e9ce52de8"
     }
   ]
 }
