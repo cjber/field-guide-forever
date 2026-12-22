@@ -352,10 +352,11 @@ end
 ---@return string
 local function Subtitle(group)
 	local kind = group.instanceType == 2 and L["Raid"] or L["Dungeon"]
-	-- Level 1 critters and spell triggers live in most instances; they would pull every range down to 1.
+	-- Only elites, rares and bosses set the range: critters, spell triggers and the Qiraji mounts are normal rank and
+	-- would pull it far below the instance's own levels.
 	local low, high
 	for _, species in ipairs(group.species) do
-		if species.maxLevel > 1 then
+		if species.rank > 0 then
 			low = math.min(low or species.minLevel, species.minLevel)
 			high = math.max(high or species.maxLevel, species.maxLevel)
 		end

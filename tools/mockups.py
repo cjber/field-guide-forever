@@ -320,6 +320,7 @@ def load_catalogue():
                 "max": int(maximum or minimum or 1),
                 "rare": int(rank or 0) == 2,
                 "boss": int(rank or 0) == 3,
+                "rank": int(rank or 0),
                 "spawns": spawns,
             }
             for spawn in spawn_list.split(","):
@@ -1070,7 +1071,7 @@ def instances_view(ui, canvas, px, py, icons):
     tx = rx + TEXT_X
     text(canvas, tx, ry + 20, open_group["name"], "GameFontHighlightHuge", GOLD, width=BAR_WIDTH)
     note("Instance name", "content", tx, ry + 20, BAR_WIDTH, 24, parent="Instance pane")
-    levels = [(s["min"], s["max"]) for s in open_group["species"] if s["max"] > 1]
+    levels = [(s["min"], s["max"]) for s in open_group["species"] if s["rank"] > 0]
     sub = "Raid" if open_group["raid"] else "Dungeon"
     if levels:
         sub += f" · Level {level_range(min(lo for lo, _ in levels), max(hi for _, hi in levels))}"

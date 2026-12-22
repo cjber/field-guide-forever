@@ -7,7 +7,7 @@ local ns, env = harness.ns, harness.env
 local View = ns.InstancesView
 
 local function Boss(id, name, level)
-	return { id = id, name = name, minLevel = level, maxLevel = level, family = "Humanoid", boss = true }
+	return { id = id, name = name, minLevel = level, maxLevel = level, family = "Humanoid", rank = 3, boss = true }
 end
 local catalogue = {
 	{
@@ -18,7 +18,8 @@ local catalogue = {
 			Boss(644, "Rhahk'Zor", 19),
 			Boss(645, "Cookie", 20),
 			Boss(639, "Edwin VanCleef", 21),
-			{ id = 4075, name = "Rat", minLevel = 1, maxLevel = 1, family = "Critter" },
+			{ id = 4075, name = "Rat", minLevel = 1, maxLevel = 1, family = "Critter", rank = 0 },
+			{ id = 234542, name = "Qiraji Battle Tank", minLevel = 1, maxLevel = 2, family = "Unknown", rank = 0 },
 		},
 	},
 	{ id = 43, name = "Wailing Caverns", instanceType = 1, species = { Boss(3654, "Mutanus the Devourer", 22) } },
@@ -51,7 +52,10 @@ assert(View.rows[4].Sub:GetText() == "Not visited", "an instance with nothing re
 assert(View.rows[3].Mark:IsShown(), "a cleared instance carries the gold mark")
 assert(not View.rows[1].Mark:IsShown(), "a part-cleared instance carries none")
 assert(View.name:GetText() == "Deadmines" and View.Breadcrumb() == "Dungeons > Deadmines", View.Breadcrumb())
-assert(View.sub:GetText() == "Dungeon · Level 19-21", "level 1 critters stay out of the range: " .. View.sub:GetText())
+assert(
+	View.sub:GetText() == "Dungeon · Level 19-21",
+	"critters and mounts stay out of the range: " .. View.sub:GetText()
+)
 assert(View.progress:GetText() == "2 of 3 bosses recorded", View.progress:GetText())
 assert(View.bossRows[2].Detail:GetText() == "Not defeated yet", "Cookie is not down")
 assert(View.bossRows[3].Detail:GetText() == "1 kill", View.bossRows[3].Detail:GetText())
