@@ -69,6 +69,24 @@ local ROWS = {
 		zoneID = barrens,
 		spawns = { [barrens] = {} },
 	},
+	[50004] = {
+		name = "Unknown Level Zero",
+		minLevel = 0,
+		maxLevel = 0,
+		rank = 0,
+		subName = "Beast",
+		zoneID = barrens,
+		spawns = { [barrens] = {} },
+	},
+	[50005] = {
+		name = "Unknown Level Max",
+		minLevel = 9999,
+		maxLevel = 9999,
+		rank = 0,
+		subName = "Beast",
+		zoneID = barrens,
+		spawns = { [barrens] = {} },
+	},
 }
 
 local reads = 0
@@ -91,7 +109,7 @@ end
 -- The catalogue is read in slices, so no frame carries the whole database.
 local sliced = Harness()
 sliced.env.LibQuestieDB = {
-	Npc = Npc({ 50003, 50002, 50001 }),
+	Npc = Npc({ 50005, 50004, 50003, 50002, 50001 }),
 }
 reads = 0
 local now = 0
@@ -111,7 +129,13 @@ while #Mock.timers > 0 do
 	sliced:RunTimers()
 end
 assert(ready == 1 and sliced.ns.QuestieDB.State() == "ok", "the catalogue is ready once every slice has run")
-assert(reads == 3 and sliced.ns.SpeciesById[50001], "the whole catalogue is built across the slices")
+assert(reads == 5 and sliced.ns.SpeciesById[50001], "the whole catalogue is built across the slices")
+local plain = sliced.ns.SpeciesById[50001]
+local zero = sliced.ns.SpeciesById[50004]
+local maxed = sliced.ns.SpeciesById[50005]
+assert(plain.minLevel == 1 and plain.maxLevel == 2, "a normal level row stays unchanged")
+assert(zero.minLevel == 0 and zero.maxLevel == 0, "QuestieDB's 0 unknown level reads as 0/0")
+assert(maxed.minLevel == 0 and maxed.maxLevel == 0, "QuestieDB's 9999 unknown level reads as 0/0")
 
 -- QuestieDB's NpcDB global is its entity reader, not a table of raw rows: it can never be the catalogue's source,
 -- and reading it as one used to claim an empty catalogue was ready.

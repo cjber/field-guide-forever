@@ -20,10 +20,18 @@ local catalogue = {
 			Boss(639, "Edwin VanCleef", 21),
 			{ id = 4075, name = "Rat", minLevel = 1, maxLevel = 1, family = "Critter", rank = 0 },
 			{ id = 234542, name = "Qiraji Battle Tank", minLevel = 1, maxLevel = 2, family = "Unknown", rank = 0 },
+			{ id = 50004, name = "Unknown Elite", minLevel = 0, maxLevel = 0, family = "Humanoid", rank = 1 },
 		},
 	},
 	{ id = 43, name = "Wailing Caverns", instanceType = 1, species = { Boss(3654, "Mutanus the Devourer", 22) } },
-	{ id = 409, name = "Molten Core", instanceType = 2, species = {} },
+	{
+		id = 409,
+		name = "Molten Core",
+		instanceType = 2,
+		species = {
+			{ id = 50005, name = "Unknown Raid Elite", minLevel = 0, maxLevel = 0, family = "Humanoid", rank = 1 },
+		},
+	},
 }
 local records = {
 	{ id = 1, name = "Rhahk'Zor", instance = "Deadmines", kills = 4, sightings = 4, firstKill = 0 },
@@ -72,6 +80,10 @@ assert(View.listEmpty:IsShown() and View.empty:IsShown(), "an empty search says 
 
 View.Refresh(catalogue, records, "molten")
 assert(View.Breadcrumb() == "Raids > Molten Core", "a raid is filed under raids")
+assert(
+	View.sub:GetText() == "Raid",
+	"an instance whose only ranked creatures are unknown shows no level: " .. View.sub:GetText()
+)
 
 -- The Barrens' map draws all twelve base tiles plus its overlays; a map without art leaves the frame blank.
 local map = ns.Art.ZoneMap(env.CreateFrame("Frame"), 174, 116)

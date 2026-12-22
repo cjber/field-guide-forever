@@ -352,11 +352,11 @@ end
 ---@return string
 local function Subtitle(group)
 	local kind = group.instanceType == 2 and L["Raid"] or L["Dungeon"]
-	-- Only elites, rares and bosses set the range: critters, spell triggers and the Qiraji mounts are normal rank and
-	-- would pull it far below the instance's own levels.
+	-- Only elites, rares and bosses with a known level set the range: critters, spell triggers and the Qiraji mounts
+	-- are normal rank, and an unknown level would pull it far below the instance's own levels.
 	local low, high
 	for _, species in ipairs(group.species) do
-		if species.rank > 0 then
+		if species.rank > 0 and species.minLevel > 0 then
 			low = math.min(low or species.minLevel, species.minLevel)
 			high = math.max(high or species.maxLevel, species.maxLevel)
 		end

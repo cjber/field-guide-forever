@@ -113,7 +113,8 @@ uiMapID, so there is no `map` field; spawn rows are the published places.
 ## `Species(zoneName?) -> FGSpecies[]?`
 
 The species listed under a zone. Without a name it answers for the zone the player is in. Each row carries the
-catalogue's shared facts: `id`, `name`, `family`, `minLevel`, `maxLevel`, `zone`, `rare` and `lore`.
+catalogue's shared facts: `id`, `name`, `family`, `minLevel`, `maxLevel`, `zone`, `rare` and `lore`. `minLevel` and
+`maxLevel` are 0 when the creature's level is unknown.
 
 ## `SpeciesById(speciesId) -> FGSpecies?`
 
@@ -167,7 +168,8 @@ events, not a complete dungeon catalogue or externally verified firsts. Each row
 
 One species' spawn points, each resolved through QuestieDB's own ZoneDB tables to a uiMapID and 0 to 1 coordinates.
 A spawn whose zone has no known map is left out rather than guessed. Each row has `speciesID`, `name`, `rare`,
-`catalogued`, `minLevel`, `maxLevel`, `map`, `x` and `y`.
+`catalogued`, `minLevel`, `maxLevel`, `map`, `x` and `y`. `minLevel` and `maxLevel` are 0 when the creature's level
+is unknown.
 
 ## `ZoneSpawns(zoneName?) -> FGSpawn[]?`
 

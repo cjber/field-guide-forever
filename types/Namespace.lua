@@ -8,8 +8,8 @@
 ---@class FGSpecies
 ---@field id integer NPC ID
 ---@field name string
----@field minLevel integer
----@field maxLevel integer
+---@field minLevel integer 0 when unknown
+---@field maxLevel integer 0 when unknown
 ---@field family string creature type name, "Unknown" when the client has none
 ---@field rare boolean QuestieDB rank 2
 ---@field familyID? integer CreatureFamily ID
@@ -123,8 +123,8 @@
 ---@field name string
 ---@field rare boolean
 ---@field catalogued boolean
----@field minLevel integer
----@field maxLevel integer
+---@field minLevel integer 0 when unknown
+---@field maxLevel integer 0 when unknown
 ---@field map integer uiMapID
 ---@field x number 0 to 1
 ---@field y number 0 to 1

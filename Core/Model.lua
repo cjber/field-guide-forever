@@ -105,6 +105,9 @@ end
 ---@param maxLevel integer
 ---@return string
 function Model.LevelRange(minLevel, maxLevel)
+	if minLevel == 0 then
+		return "??"
+	end
 	if minLevel == maxLevel then
 		return tostring(minLevel)
 	end

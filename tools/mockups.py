@@ -253,6 +253,12 @@ PET_FAMILY_ICONS = {
 SIGIL_ICON = "interface/icons/inv_misc_book_09.blp"
 
 
+def level_bounds(minimum, maximum):
+    """QuestieDB marks an unknown level as 0 or as 9999, in both bounds; the catalogue keeps 0."""
+    low = int(minimum or 1)
+    return (0, 0) if low == 9999 else (low, int(maximum or low))
+
+
 def load_catalogue():
     """Read mock-only NPC rows extracted from the pinned, ignored QuestieDB release."""
     global MOCK_INSTANCES, CREATURE_TYPE_NAMES, CREATURE_INFO, CREATURE_FAMILIES, MODEL_ICONS, MODEL_ICON_IDS
@@ -313,12 +319,13 @@ def load_catalogue():
                     continue
                 area_id, x, y = item.split(":")
                 spawns.setdefault(int(area_id), []).append((float(x), float(y)))
+            low, high = level_bounds(minimum, maximum)
             species: MockSpecies = {
                 "id": int(npc_id),
                 "name": name,
                 "family": creature_type,
-                "min": int(minimum or 1),
-                "max": int(maximum or minimum or 1),
+                "min": low,
+                "max": high,
                 "rare": int(rank or 0) == 2,
                 "boss": int(rank or 0) == 3,
                 "rank": int(rank or 0),
@@ -494,6 +501,8 @@ def truncate(canvas, value, font, width):
 
 
 def level_range(low, high):
+    if low == 0:
+        return "??"
     return str(low) if low == high else f"{low}-{high}"
 
 
@@ -1072,7 +1081,7 @@ def instances_view(ui, canvas, px, py, icons):
     tx = rx + TEXT_X
     text(canvas, tx, ry + 20, open_group["name"], "GameFontHighlightHuge", GOLD, width=BAR_WIDTH)
     note("Instance name", "content", tx, ry + 20, BAR_WIDTH, 24, parent="Instance pane")
-    levels = [(s["min"], s["max"]) for s in open_group["species"] if s["rank"] > 0]
+    levels = [(s["min"], s["max"]) for s in open_group["species"] if s["rank"] > 0 and s["min"] > 0]
     sub = "Raid" if open_group["raid"] else "Dungeon"
     if levels:
         sub += f" · Level {level_range(min(lo for lo, _ in levels), max(hi for _, hi in levels))}"
