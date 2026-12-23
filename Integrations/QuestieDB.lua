@@ -227,11 +227,16 @@ local function Build(yield)
 			local creatureType = creatureTypeID and ns.CreatureInfo.types[creatureTypeID]
 			local rank = tonumber(values[RANK]) or 0
 			local minLevel = tonumber(values[MIN_LEVEL]) or 1
+			local maxLevel = tonumber(values[MAX_LEVEL]) or minLevel
+			-- QuestieDB marks an unknown level as 0 or as 9999, in both bounds; the catalogue keeps 0.
+			if minLevel == 9999 then
+				minLevel, maxLevel = 0, 0
+			end
 			local species = {
 				id = tonumber(id),
 				name = name,
 				minLevel = minLevel,
-				maxLevel = tonumber(values[MAX_LEVEL]) or minLevel,
+				maxLevel = maxLevel,
 				family = creatureType and creatureType ~= "Unknown" and creatureType or "Unknown",
 				familyID = familyID,
 				creatureTypeID = creatureTypeID,

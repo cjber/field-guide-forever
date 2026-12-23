@@ -19,6 +19,7 @@ assert(Model.Rank(999) == 4, "rank never exceeds mastered")
 assert(Model.RANK_NAMES[0] == "Undiscovered" and Model.RANK_NAMES[4] == "Mastered")
 assert(Model.LevelRange(40, 40) == "40", "a single-level creature does not print a range")
 assert(Model.LevelRange(39, 41) == "39-41", "level ranges use a hyphen")
+assert(Model.LevelRange(0, 0) == "??", "an unknown level reads as the client's mark")
 
 -- The tier belongs to the spawn, not the species: the same GUID is the same coat on every client.
 local guid = Mock.CreatureGUID(1001)

@@ -1,23 +1,78 @@
 {
-  "input_digest": "139cf63cfafd760899469a85007e4098bd0ca3d3f6dbe26521ea6626cdaef77b",
-  "runtime_sha256": "139cf63cfafd760899469a85007e4098bd0ca3d3f6dbe26521ea6626cdaef77b",
-  "candidate": "6eafaf1073011028d9e0e0546e3a4a512cc6564e524f0f799a51bea526099f4d",
-  "client_build": "1.60.1.71542 (Interface 16001)",
+  "input_digest": "11dca266d9d42e50bc9b0b11b6154daec4679fa80b2b3b67c81a7d36f50c24f9",
+  "runtime_sha256": "11dca266d9d42e50bc9b0b11b6154daec4679fa80b2b3b67c81a7d36f50c24f9",
+  "candidate": "a8267ef7943f2f2f8a72c0c305bd085df8b1b3d885eec10127862fe07a1abb5f",
+  "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "932400388364e876f3f460db75b857e9e0020242",
+  "source_commit": "fc3e6a117f3057f5f35cff1e9e39dca4c0527c6e",
   "flows": [
     {
-      "name": "window",
+      "name": "hold",
       "steps": [
-        "/fieldguide"
+        "sha256:d2cc6090e0ea2dd0aab06bcdf346c2362e3d79afbd07d0c6a9bbada9f6b000fe f2-hold.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "dalaran",
+      "steps": [
+        "sha256:615e041d025347d5d9274793f580ee6a47d4f07e2aaab7f0b6e62532cbaff47d f2-dalaran.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "bfd",
+      "steps": [
+        "sha256:9a15115f5268f009f8f36203281edb0bf5374b0ceb6db45c806d513bb7485215 f2-bfd.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "gnomer",
+      "steps": [
+        "sha256:2fc6a721bb17a979d3b7d928facff4753cd379e787673feae6c4312f3f2f85db f2-gnomer.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "aq",
+      "steps": [
+        "sha256:399a804c001b6660a62d9f73ebbbe36b39d3408a03d2d2c38b426a22ff598b6a f2-aq.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "unknown-level",
+      "steps": [
+        "sha256:a1113b444dfb9bbbdbdf0e57f696156dac469d899739d760d8b117bdda074844 f4-unknown.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/c8d6edb7db2757c207591f5bec7a9fc5/raw/f23e8c4c656529c81bdb584f3d37eb7471308269/1-window.png",
-      "sha256": "872ea5cc5933b272d4718749a61c7a61ed376ebc2dae4f335fe1f77aa414be1a"
+      "url": "https://gist.githubusercontent.com/cjber/ea8f60cca4e083be73df121cd0995f8f/raw/dd09b022b38ad791a5989809a1e797b1e3cb2a95/1-hold.png",
+      "sha256": "7f145d9ae72091cc7a72191d3c3a52b03a325dbaf2fbbb78cd9d102220c5776c"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/ea8f60cca4e083be73df121cd0995f8f/raw/dd09b022b38ad791a5989809a1e797b1e3cb2a95/2-dalaran.png",
+      "sha256": "97e78d7e9636bd72a1785fb010d31430c86ca6632b9bd05801c99b91d50f148c"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/ea8f60cca4e083be73df121cd0995f8f/raw/dd09b022b38ad791a5989809a1e797b1e3cb2a95/3-bfd.png",
+      "sha256": "75d0b6bf46803fce340fae866408f00091cb101a118075594b35125db0ce8699"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/ea8f60cca4e083be73df121cd0995f8f/raw/dd09b022b38ad791a5989809a1e797b1e3cb2a95/4-gnomer.png",
+      "sha256": "129fbee80fbde02d7fb0942bfeed912d4c9bc8c3a2db99e61425643d4b812f3f"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/ea8f60cca4e083be73df121cd0995f8f/raw/dd09b022b38ad791a5989809a1e797b1e3cb2a95/5-aq.png",
+      "sha256": "b34611069a9ca4035eb7a7b83581c446e3338a7bf7c62e5d000b31c4b9fdaa1a"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/ea8f60cca4e083be73df121cd0995f8f/raw/dd09b022b38ad791a5989809a1e797b1e3cb2a95/6-unknown-level.png",
+      "sha256": "57fde1f8f11f01297f38cb165ff324bd44dad69f4810fb4fa6aae6e1391df8ea"
     }
   ]
 }
