@@ -36,7 +36,7 @@ These images are generated previews of the Field Guide UI.
 - **The coat ladder.** Every spawn is bronze, silver (1 in 25), gold (1 in 100) or shiny (1 in 1000), fixed for that spawn and the same for every player who sees it. The journal keeps how many of each you have found.
 - **Journal.** Creatures across outdoor zones, dungeons and raids, with their level, rank and zone, opening on Discovered so a new character starts with what they have actually met. Search by name, filter by status or coat, and switch between the Creatures and Instances tabs.
 - **Research ranks and zone completion.** Kills move a species through Discovered (1), Observed (3), Studied (6) and Mastered (10). Kills after that still add to Deaths recorded. Each zone shows the share of its species you have recorded.
-- **Records and tracking.** Each creature keeps its first sighting, first kill and best coat per character. Track Species puts the one you are working on in the Forever tracker column every Forever addon shares, with its zone, sightings toward Mastered and kills.
+- **Records and tracking.** Each creature shows your sightings, how many deaths you recorded, when you first and last saw it and the best coat you have found, kept per character. Track Species puts the one you are working on in the Forever tracker column every Forever addon shares, with its zone, sightings toward Mastered and kills.
 - **Discoveries.** A first kill is announced at the top of the screen and tagged New in the journal, and silver, gold, shiny, mastery and zone milestones get the game's achievement toast. Both can be turned off in the options.
 - **Instances.** Boss attempts count when an encounter starts and kills when you win it, by difficulty. The boss row shows the date of your first clear.
 
