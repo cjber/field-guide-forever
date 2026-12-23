@@ -49,7 +49,7 @@ Your first silver, gold or shiny of a species, a species reaching Mastered and a
 - **Research ranks**: kills move a species through Discovered (1), Observed (3), Studied (6) and Mastered (10). The kill count keeps going after that.
 - **Zone completion**: the share of a zone's species you have recorded. It counts recorded species, not mastered ones, so the bar moves with every new creature.
 - **The coat ladder**: every spawn is bronze, silver (1 in 25), gold (1 in 100) or shiny (1 in 1000), fixed for that spawn. Every player sees the same coat on the same spawn, and the journal keeps how many of each you have found.
-- **Records**: first sighting, first kill and best coat for each creature, kept per character, and a sighting log for the current session.
+- **Records**: each creature shows your sightings, how many deaths you recorded, when you first and last saw it and the best coat you have found, kept per character.
 - **Track Species**: put the species you are working on in the Forever tracker column every Forever addon shares, with its zone, sightings toward Mastered and kills.
 - **Discoveries**: a first kill is announced at the top of the screen and tagged New in the journal. Silver, gold, shiny, mastery and zone milestones get the game's achievement toast; click one to open the journal there. Both can be turned off in the options.
 - **Instances**: bosses the game reports when an encounter ends, with first clears, attempts and kills by difficulty. It is a personal record.
