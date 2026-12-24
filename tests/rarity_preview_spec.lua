@@ -106,7 +106,7 @@ slash("preview")
 assert(ns.RarityPreviewActive(), "the slash command turns the preview on")
 assert(#messages == 1, "turning preview on prints one chat line")
 assert(messages[1]:find("silver", 1, true), "the chat line names the preview tiers")
-assert(messages[1]:find("/fg preview", 1, true), "the chat line says how to turn it off")
+assert(messages[1]:find("/fgf preview", 1, true), "the chat line says how to turn it off")
 
 Mock.units.target = "Silver Test Creature"
 Mock.guids.target = "Creature-0-1-0-1-1025-0000000001"
