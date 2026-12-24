@@ -101,6 +101,7 @@
 ---@field chars table<string, FGState> keyed by "Name-Realm"
 ---@field options FGOptions
 ---@field trackerHost? ForeverTrackerLegacySettings Field Guide's old tracker table, copied once by ForeverCore
+---@field slashConflictNotified? boolean the one-time line naming the slash words another addon took has printed
 ---@field errors? ForeverCaughtError[] the shared error journal: earlier sessions' errors, for the report
 ---@field log? ForeverDebugLogStore the shared debug log ring: recent lines, for the report
 
@@ -289,6 +290,7 @@ function FGCreatureInfo.Get(npcID) end
 ---@field core ForeverCoreAddon the addon's own ForeverCore services: journal, log, report and map canvas
 ---@field broken? boolean set when an installed ForeverCore is too old, so the addon's files stop
 ---@field ForeverRequire fun(ready: boolean): boolean the shared out-of-date warning, from Core/ForeverRequire.lua
+---@field Slash { key: string, [integer]: string } the slash words Core/Core.lua registers and their SlashCmdList key (Core/Require.lua)
 ---@field AfterEvents fun(callback: fun(), ...: string) calls back once the named loading events have fired, waiting only for those still to come (Core/ForeverRequire.lua)
 ---@field icon string the client icon every in-game identity surface draws, read from ## X-Forever-Icon
 ---@field ReportTitle string the localized title shown by the shared report window

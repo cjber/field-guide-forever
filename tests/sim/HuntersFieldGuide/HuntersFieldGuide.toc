@@ -1,0 +1,4 @@
+## Interface: 16001
+## Title: Hunter's Field Guide (forever_sim stand-in)
+## Notes: Stands in for Hunter's Field Guide's shared slash words. No Hunter's Field Guide code.
+HuntersFieldGuide.lua

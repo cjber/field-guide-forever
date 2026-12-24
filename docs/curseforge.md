@@ -10,7 +10,7 @@ Field Guide needs [Questie](https://www.curseforge.com/wow/addons/questie) or th
 
 ![A shiny Prowler wolf on the target frame in a pearl laurel, above its Field Guide page with the shiny coat found](https://raw.githubusercontent.com/cjber/field-guide-forever/main/docs/screenshots/lead.png)
 
-A preview of a shiny on the target frame and its journal page; `/fg preview` shows how a shiny looks in game. A silver, gold or shiny spawn wears a laurel ornament around its target portrait, from a plain silver ring with one oak sprig to a full gold laurel, and on shiny a pearl laurel with a slow light sweeping across it. Its nameplate gets the same mark to the left of the nameplate. Rare, rare elite, elite and boss targets keep the game's own frame, so they get no laurel.
+A preview of a shiny on the target frame and its journal page; `/fgf preview` shows how a shiny looks in game. A silver, gold or shiny spawn wears a laurel ornament around its target portrait, from a plain silver ring with one oak sprig to a full gold laurel, and on shiny a pearl laurel with a slow light sweeping across it. Its nameplate gets the same mark to the left of the nameplate. Rare, rare elite, elite and boss targets keep the game's own frame, so they get no laurel.
 
 ![The Field Guide stepping through creatures, instances and the coat filters in several zones](https://raw.githubusercontent.com/cjber/field-guide-forever/main/docs/screenshots/demo.gif)
 
@@ -48,7 +48,7 @@ A creature that dies with no nameplate showing and not targeted is not counted. 
 
 ## Usage
 
-Type `/fg` or `/fieldguide`, or press Shift-F. `/fg preview` shows every creature as silver, gold or shiny for this session, and `/fgf help` prints a one-line reminder of them. Options are under Options > AddOns > Field Guide Forever.
+Type `/fgf`, `/fg` or `/fieldguide`, or press Shift-F. `/fgf` always works, even when another addon uses `/fg`. `/fgf preview` shows every creature as silver, gold or shiny for this session, and `/fgf help` prints a one-line reminder of them. Options are under Options > AddOns > Field Guide Forever.
 
 For a bug report, paste `/fgf report`.
 
@@ -77,7 +77,7 @@ For help, ideas and each day's release notes, join [cjber's Workshop on Discord]
 
 <!-- forever-credits:start -->
 
-Thanks to Kimab, QuincyO, tgkGate and everyone who reported a bug or asked for a feature.
+Thanks to Kimab, QuincyO, tgkGate, t33ballaz4REAL and everyone who reported a bug or asked for a feature.
 
 <!-- forever-credits:end -->
 

@@ -661,7 +661,7 @@ local function ToggleRarityPreview()
 	rarityPreview = not rarityPreview
 	if rarityPreview then
 		local previewOn = "Rarity preview is on. Every creature shows silver, gold or shiny for this session; "
-			.. "use /fg preview again to turn it off."
+			.. "use /fgf preview again to turn it off."
 		print(L[previewOn])
 	else
 		print(L["Rarity preview is off."])
@@ -687,7 +687,7 @@ SlashCmdList["FIELDGUIDEFOREVER"] = function(message)
 		return
 	end
 	if command == "help" then
-		local help = "Open your field guide with /fieldguide or /fg, or use /fg preview to show every creature as "
+		local help = "Open your field guide with /fgf, or use /fgf preview to show every creature as "
 			.. "silver, gold or shiny for this session."
 		print(L[help])
 		return
@@ -698,3 +698,53 @@ SlashCmdList["FIELDGUIDEFOREVER"] = function(message)
 	end
 	OpenGuide()
 end
+
+-- Another addon can claim one of our words when the client imports SlashCmdList into one hash; /fgf stays ours.
+local function ResolveSharedSlashWords()
+	local key = ns.Slash.key
+	local function claimedByOthers()
+		local claimed = {}
+		for other in pairs(SlashCmdList) do
+			if type(other) == "string" and other ~= key then
+				local n = 1
+				while true do
+					local value = _G["SLASH_" .. other .. n]
+					if value == nil then
+						break
+					end
+					if type(value) == "string" then
+						claimed[value:lower()] = true
+					end
+					n = n + 1
+				end
+			end
+		end
+		return claimed
+	end
+	local claimed = claimedByOthers()
+	local kept, given = {}, {}
+	for _, word in ipairs(ns.Slash) do
+		if word:lower() ~= "/fgf" and claimed[word:lower()] then
+			given[#given + 1] = word
+		else
+			kept[#kept + 1] = word
+		end
+	end
+	if #given == 0 then
+		return
+	end
+	for n = 1, #ns.Slash do
+		_G["SLASH_" .. key .. n] = kept[n]
+	end
+	if type(ns.db) ~= "table" or ns.db.slashConflictNotified == true then
+		return
+	end
+	ns.db.slashConflictNotified = true
+	print(
+		string.format(L["Another addon also uses %s. Open Field Guide Forever with /fgf."], table.concat(given, ", "))
+	)
+end
+
+ns.AfterEvents(function()
+	ns.core.SafeCall("shared slash words", ResolveSharedSlashWords)
+end, "PLAYER_LOGIN")

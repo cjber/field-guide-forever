@@ -33,6 +33,7 @@ Aberration
 All
 Announcements
 Announce newly recorded creatures
+Another addon also uses %s. Open Field Guide Forever with /fgf.
 BINDING_NAME_FIELDGUIDEFOREVER_OPEN
 Beast
 Best variant
@@ -106,11 +107,11 @@ Observed
 Open Journal
 Open map
 Open the Field Guide
-Open your field guide with /fieldguide or /fg, or use /fg preview to show every creature as silver, gold or shiny for this session.
+Open your field guide with /fgf, or use /fgf preview to show every creature as silver, gold or shiny for this session.
 Raid
 Raids
 Rarity preview is off.
-Rarity preview is on. Every creature shows silver, gold or shiny for this session; use /fg preview again to turn it off.
+Rarity preview is on. Every creature shows silver, gold or shiny for this session; use /fgf preview again to turn it off.
 Recorded kill
 Records
 Redridge Mountains
