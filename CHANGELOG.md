@@ -3,6 +3,23 @@
 All notable changes to Field Guide Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [1.0.0] - 2026-12-25
+
+<!-- discord-image: docs/screenshots/field-guide.png -->
+
+### Added
+
+- **Patch notes in Addon Gazette.** With Addon Gazette installed, Field Guide Forever's release notes show in game after each update. Without it nothing changes.
+
+### Changed
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
+### Fixed
+
+- **Slash commands work beside other addons.** `/fgf` always opens Field Guide Forever, even when another addon uses `/fg` or `/fieldguide`; the addon says once if it gives up one of those words. Thanks to t33ballaz4REAL for the report.
+- **Instance level ranges follow the instance's own creatures.** Ahn'Qiraj Temple no longer reads "Level 1-63": the range now comes from elites, rares and bosses. Creatures with an unknown level read "Level ??" instead of "Level 0" or "Level 9999".
+
 ## [0.8.44] - 2026-12-16
 
 <!-- forever-core-sync -->
