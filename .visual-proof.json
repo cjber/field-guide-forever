@@ -11,13 +11,18 @@
       "steps": [
         "/fieldguide"
       ],
+      "inputs": [
+        {
+          "wait": 90
+        }
+      ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/864aaafbc599304637ecb497061c1f43/raw/fe3cb62db835ca97226388097f700cbde4de35c1/1-window.png",
-      "sha256": "d878cb90cc82fbd0987b78a94fa5fbac1b6fec22f19b2f5652d1677fdf24a15d"
+      "url": "https://gist.githubusercontent.com/cjber/8ce200ffbcee1da7a37ebd4613a16bd5/raw/b381a276f2a090747709fb8972a5b68f0ce10fc6/1-window.png",
+      "sha256": "a7ed127b139d2cc9a4087abcf1abec5e37156da14dc99d32702a7add2e94aaa7"
     }
   ]
 }
