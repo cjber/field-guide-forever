@@ -27,7 +27,7 @@ end
 ns.ready = false
 ns.Zones = ns.Zones or {}
 ns.Instances = ns.Instances or {}
-ns.SCHEMA = 5
+ns.SCHEMA = 6
 ---@type fun()[]
 local progressCallbacks = {}
 ---@type fun(species: FGSpecies, zone: FGZone, result: FGRecordResult)[]
@@ -206,26 +206,6 @@ local SPECIMEN_NUMBERS = {
 	shiny = false,
 }
 
-local SPECIMEN_TIMES = {
-	firstKill = true,
-	lastKill = true,
-	firstSighting = true,
-	firstBronze = true,
-	firstSilver = true,
-	firstGold = true,
-	firstShiny = true,
-}
-
-local SPECIMEN_ZONES = {
-	firstKillZone = true,
-	lastKillZone = true,
-	firstSightingZone = true,
-	firstBronzeZone = true,
-	firstSilverZone = true,
-	firstGoldZone = true,
-	firstShinyZone = true,
-}
-
 local function Integer(value, maximum)
 	local number = tonumber(value)
 	if not number or number ~= number then
@@ -260,14 +240,12 @@ local function NormalizeState(state)
 			elseif entry.killsEstimated then
 				entry.sharedKillsBaseline = entry.kills
 			end
-			for field in pairs(SPECIMEN_TIMES) do
+			for zone, field in pairs(ns.Model.SPECIMEN_ZONES) do
 				if type(old[field]) == "number" and old[field] >= 0 then
 					entry[field] = old[field]
 				end
-			end
-			for field in pairs(SPECIMEN_ZONES) do
-				if type(old[field]) == "string" then
-					entry[field] = old[field]
+				if type(old[zone]) == "string" then
+					entry[zone] = old[zone]
 				end
 			end
 			clean.species[numericId] = entry
@@ -352,6 +330,9 @@ function ns.Migrate(db)
 	db.sharedStats = nil
 	db.options.statsShare = nil
 
+	if version >= 2 and version <= 5 then
+		db.recoverMoved = true
+	end
 	db.version = ns.SCHEMA
 	return db
 end

@@ -187,6 +187,46 @@ function Model.MigrateEntry(old)
 	return entry
 end
 
+Model.SPECIMEN_ZONES = {
+	firstKillZone = "firstKill",
+	lastKillZone = "lastKill",
+	firstSightingZone = "firstSighting",
+	firstBronzeZone = "firstBronze",
+	firstSilverZone = "firstSilver",
+	firstGoldZone = "firstGold",
+	firstShinyZone = "firstShiny",
+}
+
+-- The new record started after the old one moved, so their kills are disjoint.
+---@param current FGSpeciesState
+---@param moved FGSpeciesState
+---@return FGSpeciesState
+function Model.MergeEntries(current, moved)
+	local merged = {
+		count = math.min(Model.MASTERED_AT, current.count + moved.count),
+		kills = current.kills + moved.kills,
+		killsEstimated = current.killsEstimated == true or moved.killsEstimated == true,
+		bronze = current.bronze + moved.bronze,
+		silver = current.silver + moved.silver,
+		gold = current.gold + moved.gold,
+		shiny = current.shiny + moved.shiny,
+	}
+	if current.sharedKillsBaseline or moved.sharedKillsBaseline then
+		merged.sharedKillsBaseline = (current.sharedKillsBaseline or 0) + (moved.sharedKillsBaseline or 0)
+	end
+	for zone, field in pairs(Model.SPECIMEN_ZONES) do
+		local a, b = current[field], moved[field]
+		local source = current
+		if not a then
+			source = (b or not current[zone]) and moved or current
+		elseif b and ((field == "lastKill" and b > a) or (field ~= "lastKill" and b <= a)) then
+			source = moved
+		end
+		merged[field], merged[zone] = source[field], source[zone]
+	end
+	return merged
+end
+
 -- Record one specimen. `opts.guid` is the readable spawn GUID the kill detector already dedupes on; a caller may
 -- pass an explicit `opts.tier` instead, which keeps the model testable without a client.
 ---@param state FGState

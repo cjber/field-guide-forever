@@ -29,6 +29,7 @@ local function Harness()
 		harness.ns.Zones, harness.ns.Instances = zones, instances
 		BuildCatalogue(harness.ns)
 	end
+	harness.Load("Core/Recovery.lua")
 	harness.Load("Integrations/QuestieDB.lua")
 	return harness
 end

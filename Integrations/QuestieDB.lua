@@ -262,6 +262,8 @@ local function Build(yield)
 		yield()
 	end
 	table.sort(instances, ById)
+	-- Recover before publication so no kill can be recorded while recovery reads the zones.
+	ns.RecoverMoved(zones, yield)
 	ns.BuildCatalogue(zones, instances, yield)
 	return true
 end
