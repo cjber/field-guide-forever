@@ -3,7 +3,7 @@
 -- unsupported instead of read.
 local here = debug.getinfo(1, "S").source:sub(2):match("^(.*)[/\\]") or "."
 local Mock = dofile(here .. "/wow_mock.lua")
-local FILES = { "Locales/enUS.lua", "Data/Client.lua", "Data/CreatureIcons.lua", "Core/LegacyIds.lua" }
+local FILES = { "Locales/enUS.lua", "Data/Client.lua", "Data/CreatureIcons.lua" }
 
 ---@param ns table
 local function BuildCatalogue(ns)

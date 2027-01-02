@@ -119,29 +119,6 @@ local function ById(a, b)
 	return a.id < b.id
 end
 
--- The names the old synthetic ids are re-keyed to, when a save still holds one. A save from schema 2 or later needs
--- no name index, and building one would key a string for every NPC in the database only to drop it.
----@return table<string, true>?
-local function LegacyNames()
-	if not (ns.LegacyIds and ns.db) then
-		return nil
-	end
-	for _, state in pairs(ns.db.chars or {}) do
-		for oldId in pairs(state.species or {}) do
-			if ns.LegacyIds[tonumber(oldId)] then
-				local names = {}
-				for _, name in pairs(ns.LegacyIds) do
-					if type(name) == "string" then
-						names[name:lower()] = true
-					end
-				end
-				return names
-			end
-		end
-	end
-	return nil
-end
-
 -- Build in slices, keeping the current catalogue visible until all indexes are ready.
 ---@param yield fun()
 ---@return boolean
@@ -185,9 +162,7 @@ local function Build(yield)
 		}
 		yield()
 	end
-	local legacyNames = LegacyNames()
-	yield()
-	local speciesByName, instanceSpecies = {}, {}
+	local instanceSpecies = {}
 	-- One scratch list of the areas an NPC is placed in, reused for every NPC: the species keeps only its placement,
 	-- so this list is never retained and never needs to be a fresh table.
 	local spawnZones = {}
@@ -245,12 +220,6 @@ local function Build(yield)
 				-- Spawn points are read again when a habitat map or the public API asks for them: keeping every
 				-- point here retained the whole spawn database, about 10 MB, and its collections were the idle frame.
 			}
-			if legacyNames then
-				local nameKey = name:lower()
-				if legacyNames[nameKey] and not speciesByName[nameKey] then
-					speciesByName[nameKey] = species.id
-				end
-			end
 			for index = 1, kept do
 				local z = spawnZones[index]
 				local area = ns.ClientData.zones[z]
@@ -294,24 +263,6 @@ local function Build(yield)
 	end
 	table.sort(instances, ById)
 	ns.BuildCatalogue(zones, instances, yield)
-	if legacyNames and ns.db then
-		for _, state in pairs(ns.db.chars or {}) do
-			local remapped = {}
-			for oldId, entry in pairs(state.species or {}) do
-				local oldName = ns.LegacyIds[tonumber(oldId)]
-				local target
-				if oldName then
-					target = speciesByName[oldName:lower()]
-				end
-				if target then
-					remapped[target] = entry
-				elseif not oldName then
-					remapped[oldId] = entry
-				end
-			end
-			state.species = remapped
-		end
-	end
 	return true
 end
 

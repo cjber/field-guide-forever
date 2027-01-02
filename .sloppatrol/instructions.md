@@ -20,6 +20,5 @@ Nothing below is dead code, even when no Lua file calls it by name.
 - `SLASH_FIELDGUIDEFOREVER1/2`, the `UISpecialFrames` entry and every handler passed to `RegisterEvent`,
   `SetScript` or `hooksecurefunc`: the client calls them by name.
 - The public `FieldGuideForever` table in `Core/API.lua`: the versioned contract companion addons use.
-- `Core/LegacyIds.lua`: migrates v1 ids, removed in the release after schema 2.
 
 `python3 tools/repo_rules.py` holds the rules no linter covers; run it with the other checks.
