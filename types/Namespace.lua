@@ -98,6 +98,7 @@
 -- FieldGuideForeverDB after Migrate.
 ---@class FGDB
 ---@field version integer
+---@field recoverMoved? boolean waiting for a catalogue to check displaced records
 ---@field chars table<string, FGState> keyed by "Name-Realm"
 ---@field options FGOptions
 ---@field trackerHost? ForeverTrackerLegacySettings Field Guide's old tracker table, copied once by ForeverCore
@@ -294,6 +295,7 @@ function FGCreatureInfo.Get(npcID) end
 ---@field icon string the client icon every in-game identity surface draws, read from ## X-Forever-Icon
 ---@field ReportTitle string the localized title shown by the shared report window
 ---@field ReportLines fun(): string[] this addon's own lines in the report
+---@field RecoverMoved fun(zones: FGZone[], yield: fun())
 ---@field BuildCatalogue fun(zones?: FGZone[], instances?: FGInstance[], yield?: fun())
 ---@field FindZone fun(name: string?): FGZone?
 ---@field CurrentZone fun(): FGZone?
