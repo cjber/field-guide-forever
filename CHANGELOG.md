@@ -3,6 +3,16 @@
 All notable changes to Field Guide Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [1.0.1] - 2027-01-02
+
+### Added
+
+- **Defaults button on the options page.** Reset Field Guide Forever's journal and announcement settings back to their defaults in one click, without changing the shared tracker attachment.
+
+### Changed
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
 ## [1.0.0] - 2026-12-25
 
 <!-- discord-image: docs/screenshots/field-guide.png -->
