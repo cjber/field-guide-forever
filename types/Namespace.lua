@@ -295,7 +295,7 @@ function FGCreatureInfo.Get(npcID) end
 ---@field icon string the client icon every in-game identity surface draws, read from ## X-Forever-Icon
 ---@field ReportTitle string the localized title shown by the shared report window
 ---@field ReportLines fun(): string[] this addon's own lines in the report
----@field BuildCatalogue fun()
+---@field BuildCatalogue fun(zones?: FGZone[], instances?: FGInstance[], yield?: fun())
 ---@field FindZone fun(name: string?): FGZone?
 ---@field CurrentZone fun(): FGZone?
 ---@field FindSpecies fun(name: string?, zone: FGZone?): FGSpecies?

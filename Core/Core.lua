@@ -33,49 +33,60 @@ local progressCallbacks = {}
 ---@type fun(species: FGSpecies, zone: FGZone, result: FGRecordResult)[]
 local recordCallbacks = {}
 
--- The catalogue's lookup tables are built once. Core only reads them after this, and the UI reads the same tables
--- so a zone shown in the breadcrumb and a zone matched from GetZoneText() are always the same object.
-function ns.BuildCatalogue()
-	ns.ZoneByName = {}
-	ns.SpeciesById = {}
-	ns.SpeciesZone = {}
+-- Indexes the catalogue and publishes it whole. The UI reads the same tables as Core, so a zone shown in the breadcrumb
+-- and a zone matched from GetZoneText() are always the same object.
+---@param zones? FGZone[]
+---@param instances? FGInstance[]
+---@param yield? fun()
+function ns.BuildCatalogue(zones, instances, yield)
+	zones = zones or ns.Zones
+	instances = instances or ns.Instances
+	yield = yield or function() end
+	local zoneByName, speciesById, speciesZone, speciesByZoneName = {}, {}, {}, {}
 	-- Each zone's species by lower-case name. A nameplate, target or kill resolves its creature from this map, so the
 	-- lookup compares against strings the catalogue already holds instead of lowering every name in the zone on
 	-- every event. The first species in catalogue order keeps a name two of them share, as the scan did.
-	ns.SpeciesByZoneName = {}
-	for _, zone in ipairs(ns.Zones or {}) do
-		ns.ZoneByName[zone.name:lower()] = zone
+	for _, zone in ipairs(zones) do
+		zoneByName[zone.name:lower()] = zone
 		local byName = {}
-		ns.SpeciesByZoneName[zone] = byName
+		speciesByZoneName[zone] = byName
 		for _, species in ipairs(zone.species) do
 			local key = species.name:lower()
 			if byName[key] == nil then
 				byName[key] = species
 			end
-			ns.SpeciesById[species.id] = species
-			ns.SpeciesZone[species.id] = zone
+			speciesById[species.id] = species
+			speciesZone[species.id] = zone
 		end
+		yield()
 	end
 	-- GetZoneText names the zone in the player's locale, which need not be the catalogue's English name. Key each
 	-- zone by the client's own AreaTable name for its id as well, so CurrentZone resolves on every locale. A
 	-- translation that collides with another zone's catalogue name leaves the catalogue's own key in place.
 	local getAreaInfo = C_Map and C_Map.GetAreaInfo
 	if type(getAreaInfo) == "function" then
-		for _, zone in ipairs(ns.Zones or {}) do
+		for _, zone in ipairs(zones) do
 			local localized = getAreaInfo(zone.id)
 			if type(localized) == "string" then
 				local key = localized:lower()
-				if ns.ZoneByName[key] == nil then
-					ns.ZoneByName[key] = zone
+				if zoneByName[key] == nil then
+					zoneByName[key] = zone
 				end
 			end
+			yield()
 		end
 	end
-	for _, instance in ipairs(ns.Instances or {}) do
+	for _, instance in ipairs(instances) do
 		for _, species in ipairs(instance.species) do
-			ns.SpeciesById[species.id] = species
+			speciesById[species.id] = species
 		end
+		yield()
 	end
+
+	-- Events between slices must see the same catalogue in every lookup.
+	ns.Zones, ns.Instances = zones, instances
+	ns.ZoneByName, ns.SpeciesById = zoneByName, speciesById
+	ns.SpeciesZone, ns.SpeciesByZoneName = speciesZone, speciesByZoneName
 end
 
 ns.BuildCatalogue()

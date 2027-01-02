@@ -5,7 +5,8 @@ local harness = Mock.Harness({
 })
 local ns = harness.ns
 harness.Load("Integrations/QuestieDB.lua")
-ns.BuildCatalogue = function()
+ns.BuildCatalogue = function(zones, instances)
+	ns.Zones, ns.Instances = zones, instances
 	ns.SpeciesById, ns.SpeciesZone, ns.ZoneByName = {}, {}, {}
 	for _, zone in ipairs(ns.Zones) do
 		ns.ZoneByName[zone.name:lower()] = zone
@@ -76,7 +77,7 @@ local fixture = {
 harness.env.LibQuestieDB = {
 	Npc = {
 		GetAllIds = function()
-			return { 50003, 50002, 50001 }
+			return { 50001, 50002, 50003 }
 		end,
 		GetAll = function(id, fields)
 			local row, values = fixture[id], {}
