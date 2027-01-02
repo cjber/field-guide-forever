@@ -17,7 +17,6 @@ local function Panel(opts, wrap)
 	return panel
 end
 
--- This fake frame answers every unknown field, so core's own tick box draws nothing here; the call is what is checked.
 local asked = 0
 local current = Panel(nil, function(page)
 	local add = page.AddTrackerAttach
@@ -27,11 +26,13 @@ local current = Panel(nil, function(page)
 	end
 end)
 assert(asked == 1, "a current core is asked for the Attach tick box once")
+assert(current.foreverAttach, "a current core adds the Attach tick box")
 
 local older = Panel({ coreWithout = { "SettingsPage.AddTrackerAttach" } })
+assert(older.foreverAttach == nil, "an older core omits the Attach tick box")
 assert(
-	#older.settingsRows == #current.settingsRows,
-	("every other row still builds: %d rows, expected %d"):format(#older.settingsRows, #current.settingsRows)
+	#older.settingsRows == #current.settingsRows - 1,
+	("every other row still builds: %d rows, expected %d"):format(#older.settingsRows, #current.settingsRows - 1)
 )
 
 print("older_core_spec: ok")

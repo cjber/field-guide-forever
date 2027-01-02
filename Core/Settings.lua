@@ -18,6 +18,9 @@ ns.Settings = SettingsPanel
 ---@param panel Frame
 ---@param page table
 local function BuildPanel(panel, page)
+	-- ForeverCore 1.19.2 (SettingsPage.minor 2) accepts a trailing default and draws the page's Defaults button.
+	local defaultOn = (page.minor or 0) >= 2 and true or nil
+
 	page.AddHeader(panel, L["Journal"])
 	page.AddCheck(panel, L["Show undiscovered species"], function()
 		return ns.db and ns.db.options.showUndiscovered ~= false
@@ -28,7 +31,7 @@ local function BuildPanel(panel, page)
 		if ns.FireProgress then
 			ns.FireProgress()
 		end
-	end)
+	end, nil, defaultOn)
 
 	page.AddCheck(panel, L["Show the records list"], function()
 		return ns.db and ns.db.options.showSightingLog ~= false
@@ -39,7 +42,7 @@ local function BuildPanel(panel, page)
 		if ns.FireProgress then
 			ns.FireProgress()
 		end
-	end)
+	end, nil, defaultOn)
 
 	page.AddCheck(
 		panel,
@@ -52,7 +55,8 @@ local function BuildPanel(panel, page)
 				ns.db.options.creatureTooltips = checked
 			end
 		end,
-		L["Hovering a catalogued creature adds its journal rank, kill count and whether it is recorded yet to its tooltip."]
+		L["Hovering a catalogued creature adds its journal rank, kill count and whether it is recorded yet to its tooltip."],
+		defaultOn
 	)
 
 	page.AddHeader(panel, L["Announcements"])
@@ -62,15 +66,22 @@ local function BuildPanel(panel, page)
 		if ns.db then
 			ns.db.options.discoveryText = checked
 		end
-	end, L["A first kill shows one line at the top of the screen, where an explored area is announced."])
+	end, L["A first kill shows one line at the top of the screen, where an explored area is announced."], defaultOn)
 
-	page.AddCheck(panel, L["Show milestone toasts"], function()
-		return ns.db and ns.db.options.milestoneToasts ~= false
-	end, function(checked)
-		if ns.db then
-			ns.db.options.milestoneToasts = checked
-		end
-	end, L["Silver, gold, shiny, mastery and zone milestones show an achievement toast. Click it to open the journal."])
+	page.AddCheck(
+		panel,
+		L["Show milestone toasts"],
+		function()
+			return ns.db and ns.db.options.milestoneToasts ~= false
+		end,
+		function(checked)
+			if ns.db then
+				ns.db.options.milestoneToasts = checked
+			end
+		end,
+		L["Silver, gold, shiny, mastery and zone milestones show an achievement toast. Click it to open the journal."],
+		defaultOn
+	)
 
 	-- The shared column's attach choice, the same row and words in every Forever addon (forever-core#910).
 	if page.AddTrackerAttach then
