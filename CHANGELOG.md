@@ -3,6 +3,13 @@
 All notable changes to Field Guide Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [1.0.2] - 2027-01-02
+
+### Fixed
+
+- **Smoother login.** The journal spreads the work of loading creatures across more frames to reduce stutters when you log in.
+- **Progress stays with the right creature.** Since version 0.2.0, logging in could move your progress on about 115 creatures to a different creature, or erase it. Many were in Wetlands, Tirisfal Glades and Stormwind City, such as the Mosshide Gnoll. This no longer happens. Progress already moved or erased is not restored by this update.
+
 ## [1.0.1] - 2027-01-02
 
 ### Added
