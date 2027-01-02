@@ -3,7 +3,7 @@
 -- unsupported instead of read.
 local here = debug.getinfo(1, "S").source:sub(2):match("^(.*)[/\\]") or "."
 local Mock = dofile(here .. "/wow_mock.lua")
-local FILES = { "Locales/enUS.lua", "Data/Client.lua", "Data/CreatureIcons.lua", "Core/LegacyIds.lua" }
+local FILES = { "Locales/enUS.lua", "Data/Client.lua", "Data/CreatureIcons.lua" }
 
 ---@param ns table
 local function BuildCatalogue(ns)
@@ -25,7 +25,8 @@ end
 ---@return table
 local function Harness()
 	local harness = Mock.Harness({ files = FILES })
-	harness.ns.BuildCatalogue = function()
+	harness.ns.BuildCatalogue = function(zones, instances)
+		harness.ns.Zones, harness.ns.Instances = zones, instances
 		BuildCatalogue(harness.ns)
 	end
 	harness.Load("Integrations/QuestieDB.lua")
@@ -109,7 +110,7 @@ end
 -- The catalogue is read in slices, so no frame carries the whole database.
 local sliced = Harness()
 sliced.env.LibQuestieDB = {
-	Npc = Npc({ 50005, 50004, 50003, 50002, 50001 }),
+	Npc = Npc({ 50001, 50002, 50003, 50004, 50005 }),
 }
 reads = 0
 local now = 0
@@ -123,7 +124,7 @@ sliced.ns.QuestieDB.Start(function()
 end)
 sliced:RunTimers()
 assert(ready == 0 and sliced.ns.QuestieDB.State() == "loading", "the catalogue does not build in one frame")
-assert(reads < 3, "the first slice reads part of the database")
+assert(reads == 0, "the first slice yields after fetching the IDs")
 assert(#Mock.timers > 0, "the build schedules the next slice")
 while #Mock.timers > 0 do
 	sliced:RunTimers()

@@ -1,25 +1,7 @@
 local here = debug.getinfo(1, "S").source:sub(2):match("^(.*)[/\\]") or "."
 local Mock = dofile(here .. "/wow_mock.lua")
-local harness = Mock.Harness({
-	files = { "Locales/enUS.lua", "Data/Client.lua", "Data/CreatureIcons.lua", "Core/LegacyIds.lua" },
-})
+local harness = Mock.Harness()
 local ns = harness.ns
-harness.Load("Integrations/QuestieDB.lua")
-ns.BuildCatalogue = function()
-	ns.SpeciesById, ns.SpeciesZone, ns.ZoneByName = {}, {}, {}
-	for _, zone in ipairs(ns.Zones) do
-		ns.ZoneByName[zone.name:lower()] = zone
-		for _, species in ipairs(zone.species) do
-			ns.SpeciesById[species.id] = species
-			ns.SpeciesZone[species.id] = zone
-		end
-	end
-	for _, map in ipairs(ns.Instances) do
-		for _, species in ipairs(map.species) do
-			ns.SpeciesById[species.id] = species
-		end
-	end
-end
 -- No QuestieDB installed: it defines no GetLibQuestieDB.
 harness.env.GetLibQuestieDB = nil
 ns.QuestieDB.Start(function()
@@ -42,9 +24,17 @@ assert(
 	hinterlands and ns.ClientData.zones[hinterlands].continent ~= 47,
 	"outdoor area IDs do not equal instance map IDs"
 )
-ns.LegacyIds[90001] = "Fixture Beast"
-ns.db = { chars = { ["Player-Realm"] = { species = { [90001] = { count = 4 } } } } }
+ns.db = { version = ns.SCHEMA, chars = { ["Player-Realm"] = { species = { [1007] = { count = 4 } } } } }
 local fixture = {
+	[1007] = {
+		name = "Mosshide Gnoll",
+		minLevel = 4,
+		maxLevel = 5,
+		rank = 0,
+		subName = "",
+		zoneID = barrens,
+		spawns = { [barrens] = {} },
+	},
 	[50001] = {
 		name = "Fixture Beast",
 		minLevel = 4,
@@ -76,7 +66,7 @@ local fixture = {
 harness.env.LibQuestieDB = {
 	Npc = {
 		GetAllIds = function()
-			return { 50003, 50002, 50001 }
+			return { 1007, 50001, 50002, 50003 }
 		end,
 		GetAll = function(id, fields)
 			local row, values = fixture[id], {}
@@ -93,11 +83,11 @@ ns.QuestieDB.Start(function()
 end)
 harness:RunTimers()
 assert(ready == 1 and ns.QuestieDB.State() == "ok", "populated shared data becomes ready")
-assert(ns.SpeciesById[50001].id == 50001, "the game NPC id is the stable species identity")
+assert(ns.SpeciesById[1007].id == 1007, "the game NPC id is the stable species identity")
 assert(ns.SpeciesById[50001].family == "Unknown", "an NPC title is not treated as its creature type")
 assert(ns.SpeciesById[50001].zone == "The Barrens", "outdoor NPCs group under their client zone")
-assert(ns.db.chars["Player-Realm"].species[50001].count == 4, "schema migration rekeys legacy IDs to NPC IDs")
-assert(ns.db.chars["Player-Realm"].species[90001] == nil, "legacy IDs are dropped after remapping")
+local progress = ns.db.chars["Player-Realm"].species[1007]
+assert(progress and progress.count == 4, "catalogue build must preserve progress on NPC 1007")
 local bossMap
 for _, map in ipairs(ns.Instances) do
 	if map.id == 33 then

@@ -25,7 +25,6 @@ Data\Credits.lua
 Integrations\QuestieDB.lua
 Core\Secret.lua
 Core\Model.lua
-Core\LegacyIds.lua
 Core\Core.lua
 Core\Report.lua
 Core\Kills.lua

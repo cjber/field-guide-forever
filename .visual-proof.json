@@ -1,23 +1,96 @@
 {
-  "input_digest": "fae1746c352e1cec425463d623dffa4fed3335cfd8dbc99baaccffee05aab0b6",
-  "runtime_sha256": "fae1746c352e1cec425463d623dffa4fed3335cfd8dbc99baaccffee05aab0b6",
-  "candidate": "188a00e28f0eccbfe46b23a19c33f7f1595c8f915d2f3b24075bc1b80ab0b18d",
+  "input_digest": "80a3c32d72dba85dd56c9f6730b8d2c2803022ed0f6fe9ef3550d5f1c3a848c3",
+  "runtime_sha256": "80a3c32d72dba85dd56c9f6730b8d2c2803022ed0f6fe9ef3550d5f1c3a848c3",
+  "candidate": "b48043420c938967acc7c5bef4289a4be7d00634bf5d57e2cf0550489ae0ad5d",
   "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "bd599deb22c0d3dc1c5ef6a704a93766e3c388a0",
+  "source_commit": "5fc7ea9ace9045766b6202288d2f314fe3eaf02a",
   "flows": [
     {
-      "name": "settings-defaults",
+      "name": "login",
       "steps": [
-        "sha256:da0e7eac85f5266031e0fc626e3fb0d30b5cc009ad1efaf2c8da58c63607a800 settings-defaults.lua"
+        "sha256:5be4b02152cebbcd7214aad0bd4db06efe2dbee1c5e462719aa731ffd3925e93 login.lua"
+      ],
+      "inputs": [
+        {
+          "wait": 12
+        },
+        {
+          "click": [
+            367,
+            190
+          ]
+        },
+        {
+          "click": [
+            402,
+            229
+          ]
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "journal",
+      "steps": [
+        "sha256:bfa01b781b72ffc328e910fb6110a936b7219417e89c5343d8770abb0c786893 journal.lua"
+      ],
+      "inputs": [
+        {
+          "wait": 12
+        },
+        {
+          "click": [
+            367,
+            190
+          ]
+        },
+        {
+          "click": [
+            402,
+            229
+          ]
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "progress",
+      "steps": [
+        "sha256:eab19a46419071f0cf5a79b5900d8d9affe2e3ef1ee44a1a1feb3ed78ef403a1 progress.lua"
+      ],
+      "inputs": [
+        {
+          "wait": 12
+        },
+        {
+          "click": [
+            367,
+            190
+          ]
+        },
+        {
+          "click": [
+            402,
+            229
+          ]
+        }
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/ceac140649373bdd971655b06e0fa957/raw/f252d77c50f58126d602e2c8081e630d7f7e6668/1-settings-defaults.png",
-      "sha256": "ced7fa6c723c3173af9dc4bbfb2792a9bb066a6baae86503eaa81ee0c1c4287a"
+      "url": "https://gist.githubusercontent.com/cjber/3bb774e635c2bebb55cf982212521593/raw/29d3652ec6d3329ed344b1017787d1a1aa6929e7/1-login.png",
+      "sha256": "11cc090134d06e7a1e2728ca6b838ee0343f305fd96c6eb72ade4673b7083bd6"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/3bb774e635c2bebb55cf982212521593/raw/29d3652ec6d3329ed344b1017787d1a1aa6929e7/2-journal.png",
+      "sha256": "71a7fcac72a6bc7b2d31a376521c308f911f26430dd2e65f43be4f0c08ffab45"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/3bb774e635c2bebb55cf982212521593/raw/29d3652ec6d3329ed344b1017787d1a1aa6929e7/3-progress.png",
+      "sha256": "e7a084b7ac04459f1f1094aba1b9756e7a00308b917b63c02304fed5eb74cdb1"
     }
   ]
 }

@@ -262,7 +262,6 @@ function FGCreatureInfo.Get(npcID) end
 ---@field L table<string, string> English phrases are the keys; an untranslated key reads as itself
 ---@field ClientData FGClientData
 ---@field CreatureInfo FGCreatureInfo
----@field LegacyIds table<integer, string> former synthetic catalogue IDs -> creature names
 ---@field ready boolean true once the saved variables are migrated
 ---@field db? FGDB
 ---@field SCHEMA integer
@@ -295,7 +294,7 @@ function FGCreatureInfo.Get(npcID) end
 ---@field icon string the client icon every in-game identity surface draws, read from ## X-Forever-Icon
 ---@field ReportTitle string the localized title shown by the shared report window
 ---@field ReportLines fun(): string[] this addon's own lines in the report
----@field BuildCatalogue fun()
+---@field BuildCatalogue fun(zones?: FGZone[], instances?: FGInstance[], yield?: fun())
 ---@field FindZone fun(name: string?): FGZone?
 ---@field CurrentZone fun(): FGZone?
 ---@field FindSpecies fun(name: string?, zone: FGZone?): FGSpecies?

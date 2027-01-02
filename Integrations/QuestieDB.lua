@@ -112,7 +112,6 @@ end
 
 -- One NPC's required fields, in REQUIRED's order, and where each sits in Get's answer.
 local NAME, MIN_LEVEL, MAX_LEVEL, RANK, ZONE_ID, SPAWNS = 1, 2, 3, 4, 6, 7
--- Catalogue order by NPC id, shared by every sort so none of them builds a comparator.
 ---@param a { id: integer }
 ---@param b { id: integer }
 ---@return boolean
@@ -120,30 +119,7 @@ local function ById(a, b)
 	return a.id < b.id
 end
 
--- The names the old synthetic ids are re-keyed to, when a save still holds one. A save from schema 2 or later needs
--- no name index, and building one would key a string for every NPC in the database only to drop it.
----@return table<string, true>?
-local function LegacyNames()
-	if not (ns.LegacyIds and ns.db) then
-		return nil
-	end
-	for _, state in pairs(ns.db.chars or {}) do
-		for oldId in pairs(state.species or {}) do
-			if ns.LegacyIds[tonumber(oldId)] then
-				local names = {}
-				for _, name in pairs(ns.LegacyIds) do
-					if type(name) == "string" then
-						names[name:lower()] = true
-					end
-				end
-				return names
-			end
-		end
-	end
-	return nil
-end
-
--- The catalogue, as a coroutine body: `yield` runs between NPCs so no frame reads the whole database.
+-- Build in slices, keeping the current catalogue visible until all indexes are ready.
 ---@param yield fun()
 ---@return boolean
 local function Build(yield)
@@ -156,14 +132,13 @@ local function Build(yield)
 	then
 		return false
 	end
-	local sourceIds = lib.Npc.GetAllIds()
-	local ids = {}
-	for _, id in ipairs(type(sourceIds) == "table" and sourceIds or {}) do
-		if tonumber(id) then
-			ids[#ids + 1] = tonumber(id)
-		end
+	-- QuestieDB shares its ascending list with other readers. Its first call may build the list.
+	local ids = lib.Npc.GetAllIds()
+	yield()
+	if type(ids) ~= "table" then
+		ids = {}
 	end
-	local zonesById, zones, zoneIds = {}, {}, {}
+	local zonesById, zoneIds = {}, {}
 	for id in pairs(ns.ClientData.zones) do
 		local areaId = tonumber(id)
 		local area = ns.ClientData.zones[areaId]
@@ -173,26 +148,24 @@ local function Build(yield)
 		if not IsInstanceMap(parentMap) then
 			zoneIds[#zoneIds + 1] = areaId
 		end
+		yield()
 	end
 	table.sort(zoneIds)
 	for _, id in ipairs(zoneIds) do
 		local entry = ns.ClientData.zones[id]
 		local map = ns.ClientData.maps[entry.continent]
-		local zone = {
+		zonesById[id] = {
 			id = id,
 			name = entry.name,
 			continent = ns.ClientData.continents[entry.continent] or (map and map.name) or ns.L["Unknown location"],
 			species = {},
 		}
-		zonesById[id] = zone
-		zones[#zones + 1] = zone
+		yield()
 	end
-	local legacyNames = LegacyNames()
-	local speciesById, speciesByName, instanceSpecies = {}, {}, {}
+	local instanceSpecies = {}
 	-- One scratch list of the areas an NPC is placed in, reused for every NPC: the species keeps only its placement,
 	-- so this list is never retained and never needs to be a fresh table.
 	local spawnZones = {}
-	table.sort(ids)
 	for _, id in ipairs(ids) do
 		local values = lib.Npc.GetAll(id, REQUIRED)
 		local name = type(values) == "table" and values[NAME] or nil
@@ -247,14 +220,6 @@ local function Build(yield)
 				-- Spawn points are read again when a habitat map or the public API asks for them: keeping every
 				-- point here retained the whole spawn database, about 10 MB, and its collections were the idle frame.
 			}
-			speciesById[species.id] = species
-			if legacyNames then
-				local nameKey = name:lower()
-				if legacyNames[nameKey] and not speciesByName[nameKey] then
-					speciesByName[nameKey] = species.id
-				end
-			end
-			local placed = false
 			for index = 1, kept do
 				local z = spawnZones[index]
 				local area = ns.ClientData.zones[z]
@@ -268,63 +233,36 @@ local function Build(yield)
 							name = map.name,
 							instanceType = map.instanceType,
 							species = {},
-							speciesById = {},
 						}
 						instanceSpecies[mapId] = group
 					end
-					group.speciesById[species.id] = species
-					placed = true
+					-- Several areas can share a map. All placements of this NPC are consecutive.
+					if group.species[#group.species] ~= species then
+						group.species[#group.species + 1] = species
+					end
 				elseif zonesById[z] then
 					species.zone = zonesById[z].name
 					zonesById[z].species[#zonesById[z].species + 1] = species
-					placed = true
 				end
-			end
-			if not placed and zoneId and zonesById[zoneId] then
-				species.zone = zonesById[zoneId].name
-				zonesById[zoneId].species[#zonesById[zoneId].species + 1] = species
 			end
 		end
 		yield()
 	end
-	for index = #zones, 1, -1 do
-		local zone = zones[index]
-		if #zone.species == 0 then
-			table.remove(zones, index)
-		else
-			table.sort(zone.species, ById)
+	local zones = {}
+	for _, id in ipairs(zoneIds) do
+		local zone = zonesById[id]
+		if #zone.species > 0 then
+			zones[#zones + 1] = zone
 		end
+		yield()
 	end
 	local instances = {}
 	for _, group in pairs(instanceSpecies) do
-		for _, species in pairs(group.speciesById) do
-			group.species[#group.species + 1] = species
-		end
-		group.speciesById = nil
-		table.sort(group.species, ById)
 		instances[#instances + 1] = group
+		yield()
 	end
 	table.sort(instances, ById)
-	ns.Zones, ns.Instances, ns.SpeciesById = zones, instances, speciesById
-	ns.BuildCatalogue()
-	if legacyNames and ns.db then
-		for _, state in pairs(ns.db.chars or {}) do
-			local remapped = {}
-			for oldId, entry in pairs(state.species or {}) do
-				local oldName = ns.LegacyIds[tonumber(oldId)]
-				local target
-				if oldName then
-					target = speciesByName[oldName:lower()]
-				end
-				if target then
-					remapped[target] = entry
-				elseif not oldName then
-					remapped[oldId] = entry
-				end
-			end
-			state.species = remapped
-		end
-	end
+	ns.BuildCatalogue(zones, instances, yield)
 	return true
 end
 
@@ -357,7 +295,7 @@ end
 
 function DB.Start(onReady)
 	local started
-	-- Runs between NPCs: a slice lasts SLICE_MS, then the next frame resumes the build.
+	-- Once a slice reaches SLICE_MS the next frame resumes the build.
 	local function Yield()
 		if debugprofilestop() - started >= SLICE_MS then
 			coroutine.yield()
