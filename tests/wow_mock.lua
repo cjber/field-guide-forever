@@ -832,6 +832,11 @@ local DATA_FIELDS = {
 	settingsRowY = true,
 	-- ForeverCore 1.14.3's settings page keeps its placed rows to relayout them when the width changes.
 	settingsRows = true,
+	-- ForeverCore 1.15.4+ settings page stores its shared attach checkbox, Defaults button, reset list and debug line.
+	foreverAttach = true,
+	foreverDefaults = true,
+	foreverDefaultsButton = true,
+	foreverNotice = true,
 	-- ForeverCore 1.14.3's minimap button hands its placement to LibDBIcon when that library owns the button.
 	libDBIcon = true,
 	libDBIconDB = true,
@@ -1125,6 +1130,7 @@ function Mock.Harness(opts)
 		UIPanelWindows = {},
 		SlashCmdList = {},
 		InterfaceOptions_AddCategory = function() end,
+		SETTINGS_DEFAULTS = "Defaults",
 		CreateSettingsListSectionHeaderInitializer = function(name, tooltip)
 			return { name = name, tooltip = tooltip }
 		end,

@@ -939,12 +939,12 @@
     },
     "settings.png": {
       "canvas": {
-        "height": 304,
+        "height": 360,
         "scale": 2,
         "width": 620
       },
       "frame": {
-        "h": 304,
+        "h": 360,
         "w": 620,
         "x": 0,
         "y": 0
@@ -952,7 +952,7 @@
       "frame_source": "canvas",
       "widgets": [
         {
-          "h": 280,
+          "h": 336,
           "name": "Settings content",
           "role": "pane",
           "w": 596,
@@ -965,6 +965,14 @@
           "role": "content",
           "w": 380,
           "x": 16,
+          "y": 16
+        },
+        {
+          "h": 22,
+          "name": "Defaults",
+          "role": "button",
+          "w": 96,
+          "x": 488,
           "y": 16
         },
         {
@@ -1005,15 +1013,15 @@
           "role": "content",
           "w": 26,
           "x": 16,
-          "y": 194
+          "y": 149
         },
         {
           "h": 16,
           "name": "Settings label 3",
           "role": "content",
-          "w": 206.0,
+          "w": 240.0,
           "x": 46,
-          "y": 200
+          "y": 155
         },
         {
           "h": 26,
@@ -1027,9 +1035,41 @@
           "h": 16,
           "name": "Settings label 4",
           "role": "content",
-          "w": 126.5,
+          "w": 206.0,
           "x": 46,
           "y": 228
+        },
+        {
+          "h": 26,
+          "name": "Settings checkbox 5",
+          "role": "content",
+          "w": 26,
+          "x": 16,
+          "y": 250
+        },
+        {
+          "h": 16,
+          "name": "Settings label 5",
+          "role": "content",
+          "w": 126.5,
+          "x": 46,
+          "y": 256
+        },
+        {
+          "h": 26,
+          "name": "Settings checkbox 6",
+          "role": "content",
+          "w": 26,
+          "x": 16,
+          "y": 278
+        },
+        {
+          "h": 16,
+          "name": "Settings label 6",
+          "role": "content",
+          "w": 129.0,
+          "x": 46,
+          "y": 284
         },
         {
           "h": 24,
@@ -1037,7 +1077,7 @@
           "role": "button",
           "w": 180,
           "x": 16,
-          "y": 250
+          "y": 306
         }
       ]
     },

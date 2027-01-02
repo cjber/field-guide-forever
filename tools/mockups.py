@@ -1298,22 +1298,29 @@ def main():
     filtered.composite(filter_menu.image, filtered.px(312), filtered.px(110))
     save(filtered, "search-filter.png")
     # Core/Settings.lua registers this content in the client's Settings canvas, not a journal popup.
-    settings = ui.canvas(620, 304)
+    settings_h = 360
+    settings = ui.canvas(620, settings_h)
     LAYOUT["widgets"] = []
     LAYOUT["canvas"] = {"width": settings.width, "height": settings.height, "scale": ui.scale}
-    LAYOUT["frame"] = {"x": 0, "y": 0, "w": 620, "h": 304}
-    note("Settings content", "pane", 12, 12, 596, 280)
+    LAYOUT["frame"] = {"x": 0, "y": 0, "w": 620, "h": settings_h}
+    note("Settings content", "pane", 12, 12, 596, settings_h - 24)
     note("Settings title", "content", 16, 16, 380, 24)
-    settings.fill(0, 0, 620, 304, wowmock.rgb("0d0f12"))
+    settings.fill(0, 0, 620, settings_h, wowmock.rgb("0d0f12"))
     text(settings, 16, 16, "Field Guide Forever options", "GameFontHighlightHuge", FONTS["GameFontHighlightHuge"].color)
-    # Page.AddHeader takes a 45-unit row; checkboxes take 28.
+    # ForeverCore's SettingsPage places Defaults at TOPRIGHT (-36, -16), 96x22, using SharedButtonSmallTemplate.
+    defaults_x, defaults_y, defaults_w, defaults_h = 620 - 36 - 96, 16, 96, 22
+    ui_panel_button(settings, defaults_x, defaults_y, defaults_w, defaults_h, "Defaults")
+    note("Defaults", "button", defaults_x, defaults_y, defaults_w, defaults_h)
+    # Page.AddHeader takes a 45-unit row; checkboxes take 28. All six default checked, including core's Attach row.
     rows = [
         ("header", "Journal"),
         ("check", "Show undiscovered species"),
         ("check", "Show the records list"),
+        ("check", "Show journal progress on creature tooltips"),
         ("header", "Announcements"),
         ("check", "Announce newly recorded creatures"),
         ("check", "Show milestone toasts"),
+        ("check", "Attach to quest tracker"),
         ("button", "Move toasts"),
     ]
     y = 48

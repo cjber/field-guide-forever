@@ -1,28 +1,23 @@
 {
-  "input_digest": "3beed06ec513c94bf83d9529d0b334bcfe7d85a398c9bc12a0ca14b8d2b12f4a",
-  "runtime_sha256": "3beed06ec513c94bf83d9529d0b334bcfe7d85a398c9bc12a0ca14b8d2b12f4a",
-  "candidate": "c733e4706909dfd8391850457cc21bee3e154571d5c64eb79693f75d8a8d9494",
+  "input_digest": "fae1746c352e1cec425463d623dffa4fed3335cfd8dbc99baaccffee05aab0b6",
+  "runtime_sha256": "fae1746c352e1cec425463d623dffa4fed3335cfd8dbc99baaccffee05aab0b6",
+  "candidate": "188a00e28f0eccbfe46b23a19c33f7f1595c8f915d2f3b24075bc1b80ab0b18d",
   "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "88e55461496e929172ec93245522e398f6b4ce8c",
+  "source_commit": "bd599deb22c0d3dc1c5ef6a704a93766e3c388a0",
   "flows": [
     {
-      "name": "window",
+      "name": "settings-defaults",
       "steps": [
-        "/fieldguide"
-      ],
-      "inputs": [
-        {
-          "wait": 90
-        }
+        "sha256:da0e7eac85f5266031e0fc626e3fb0d30b5cc009ad1efaf2c8da58c63607a800 settings-defaults.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/8ce200ffbcee1da7a37ebd4613a16bd5/raw/b381a276f2a090747709fb8972a5b68f0ce10fc6/1-window.png",
-      "sha256": "a7ed127b139d2cc9a4087abcf1abec5e37156da14dc99d32702a7add2e94aaa7"
+      "url": "https://gist.githubusercontent.com/cjber/ceac140649373bdd971655b06e0fa957/raw/f252d77c50f58126d602e2c8081e630d7f7e6668/1-settings-defaults.png",
+      "sha256": "ced7fa6c723c3173af9dc4bbfb2792a9bb066a6baae86503eaa81ee0c1c4287a"
     }
   ]
 }
