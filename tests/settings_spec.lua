@@ -86,6 +86,8 @@ for _, oldMinor in ipairs({ 1, false }) do
 	older:Fire("PLAYER_LOGIN")
 	local olderPanel = older.ns.Settings.panel
 	assert(olderPanel, "older core settings panel registered")
+	assert(#older.ns.core.CaughtErrors() == 0, "older SettingsPage must build without errors")
+	assert(#olderPanel.settingsRows == #panel.settingsRows, "older SettingsPage must still build every row")
 	assert(passedDefaults == 0, "older SettingsPage must not receive defaults")
 	assert(olderPanel.foreverDefaultsButton == nil, "older SettingsPage must not build a Defaults button")
 end
