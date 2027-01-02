@@ -1,63 +1,15 @@
 {
-  "input_digest": "80a3c32d72dba85dd56c9f6730b8d2c2803022ed0f6fe9ef3550d5f1c3a848c3",
-  "runtime_sha256": "80a3c32d72dba85dd56c9f6730b8d2c2803022ed0f6fe9ef3550d5f1c3a848c3",
-  "candidate": "b48043420c938967acc7c5bef4289a4be7d00634bf5d57e2cf0550489ae0ad5d",
+  "input_digest": "0e181a5403ba46738b528a0caae375ed599bba10a26179b00fb13aa9d23a8149",
+  "runtime_sha256": "0e181a5403ba46738b528a0caae375ed599bba10a26179b00fb13aa9d23a8149",
+  "candidate": "829c05c5e9919ce41c03a3514957390bf6e86a1b63fb9a0a5da272c6e128f7a3",
   "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "5fc7ea9ace9045766b6202288d2f314fe3eaf02a",
+  "source_commit": "87bd83f2f984b1f0bdb8a4b669b146db4e04b730",
   "flows": [
     {
-      "name": "login",
+      "name": "recovery",
       "steps": [
-        "sha256:5be4b02152cebbcd7214aad0bd4db06efe2dbee1c5e462719aa731ffd3925e93 login.lua"
-      ],
-      "inputs": [
-        {
-          "wait": 12
-        },
-        {
-          "click": [
-            367,
-            190
-          ]
-        },
-        {
-          "click": [
-            402,
-            229
-          ]
-        }
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "journal",
-      "steps": [
-        "sha256:bfa01b781b72ffc328e910fb6110a936b7219417e89c5343d8770abb0c786893 journal.lua"
-      ],
-      "inputs": [
-        {
-          "wait": 12
-        },
-        {
-          "click": [
-            367,
-            190
-          ]
-        },
-        {
-          "click": [
-            402,
-            229
-          ]
-        }
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "progress",
-      "steps": [
-        "sha256:eab19a46419071f0cf5a79b5900d8d9affe2e3ef1ee44a1a1feb3ed78ef403a1 progress.lua"
+        "sha256:ca4936b8bef9eff595f06d5f3a11dc877f1e8d5e93c8f995cb1aca3b36426bec recovery.lua"
       ],
       "inputs": [
         {
@@ -81,16 +33,8 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/3bb774e635c2bebb55cf982212521593/raw/29d3652ec6d3329ed344b1017787d1a1aa6929e7/1-login.png",
-      "sha256": "11cc090134d06e7a1e2728ca6b838ee0343f305fd96c6eb72ade4673b7083bd6"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/3bb774e635c2bebb55cf982212521593/raw/29d3652ec6d3329ed344b1017787d1a1aa6929e7/2-journal.png",
-      "sha256": "71a7fcac72a6bc7b2d31a376521c308f911f26430dd2e65f43be4f0c08ffab45"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/3bb774e635c2bebb55cf982212521593/raw/29d3652ec6d3329ed344b1017787d1a1aa6929e7/3-progress.png",
-      "sha256": "e7a084b7ac04459f1f1094aba1b9756e7a00308b917b63c02304fed5eb74cdb1"
+      "url": "https://gist.githubusercontent.com/cjber/9424d00c9683c32257c262f847454fec/raw/741b4f2aa832b446f2c8dd3d1ba9539fedf0d5c0/1-recovery.png",
+      "sha256": "e4aed3d0d1662657f183ba563b12b05e7b68974012dd684f78e9f7140b84f1d6"
     }
   ]
 }
