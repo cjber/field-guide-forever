@@ -3,6 +3,12 @@
 All notable changes to Field Guide Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [1.0.3] - 2027-01-02
+
+### Fixed
+
+- **Moved progress returns to the right creature.** Versions 0.2.0 to 1.0.1 could move your progress on a creature to a different one. The first login after this update moves it back when the zones saved with it show where it belongs. Progress that was erased or replaced cannot come back. Progress also stays where it is if you have since killed the other creature, if both live in the same zone, or if its last kill was before version 0.3.35.
+
 ## [1.0.2] - 2027-01-02
 
 ### Fixed
