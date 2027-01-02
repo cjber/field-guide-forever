@@ -57,8 +57,8 @@ function ns.BuildCatalogue(zones, instances, yield)
 			end
 			speciesById[species.id] = species
 			speciesZone[species.id] = zone
+			yield()
 		end
-		yield()
 	end
 	-- GetZoneText names the zone in the player's locale, which need not be the catalogue's English name. Key each
 	-- zone by the client's own AreaTable name for its id as well, so CurrentZone resolves on every locale. A
@@ -79,8 +79,8 @@ function ns.BuildCatalogue(zones, instances, yield)
 	for _, instance in ipairs(instances) do
 		for _, species in ipairs(instance.species) do
 			speciesById[species.id] = species
+			yield()
 		end
-		yield()
 	end
 
 	-- Events between slices must see the same catalogue in every lookup.
